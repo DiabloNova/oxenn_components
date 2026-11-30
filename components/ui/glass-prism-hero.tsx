@@ -278,12 +278,12 @@ export const GlassPrismHero = React.forwardRef<GlassPrismHeroHandle, GlassPrismH
 
     const drawText = () => {
       const c = document.createElement("canvas"); c.width = W * DPR; c.height = H * DPR;
-      const g = c.getContext("2d")!; g.scale(DPR, DPR);
+      const g = c.getContext("2d")! as CanvasRenderingContext2D & { letterSpacing?: string }; g.scale(DPR, DPR);
       const font = (px: number) => `${fontWeight} ${px}px ${fontFamily}`;
       const words = headline.split(/\s+/);
       let size = Math.min(W * 0.085, H * 0.14, 128), lines: string[] = [];
       for (;;) {
-        g.font = font(size); try { (g as any).letterSpacing = `${-size * 0.05}px`; } catch {}
+        g.font = font(size); try { g.letterSpacing = `${-size * 0.05}px`; } catch {}
         lines = []; let cur = "";
         for (const w of words) { const t = cur ? cur + " " + w : w; if (g.measureText(t).width > W * 0.88 && cur) { lines.push(cur); cur = w; } else cur = t; }
         lines.push(cur);
@@ -291,7 +291,7 @@ export const GlassPrismHero = React.forwardRef<GlassPrismHeroHandle, GlassPrismH
         size *= 0.92;
       }
       g.font = font(size); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff";
-      try { (g as any).letterSpacing = `${-size * 0.05}px`; } catch {}
+      try { g.letterSpacing = `${-size * 0.05}px`; } catch {}
       const lh = size, top = H * 0.29 - ((lines.length - 1) * lh) / 2;
       lines.forEach((l, i) => g.fillText(l, W / 2, top + i * lh));
       textBottom = top + (lines.length - 1) * lh + size * 0.36;
@@ -412,7 +412,7 @@ export const GlassPrismHero = React.forwardRef<GlassPrismHeroHandle, GlassPrismH
       ro.disconnect(); io.disconnect();
       stage.removeEventListener("pointermove", move);
       stage.removeEventListener("pointerleave", leave);
-      window.removeEventListener("scroll", onScroll, { capture: true } as any);
+      window.removeEventListener("scroll", onScroll, { capture: true });
       gl.deleteTexture(tex); gl.deleteBuffer(buf); gl.deleteProgram(pr); gl.deleteShader(vs); gl.deleteShader(fsh);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
