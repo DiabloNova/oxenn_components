@@ -113,6 +113,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "glow-menu",
+    "href": "/components/glow-menu",
+    "title": "Glow Menu",
+    "icon": "Sparkles",
+    "order": 57,
+    "navigation": true
+  },
+  {
     "slug": "option-wheel",
     "href": "/components/option-wheel",
     "title": "Option Wheel",
