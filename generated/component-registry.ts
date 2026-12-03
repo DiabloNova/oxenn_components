@@ -97,6 +97,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "card-shuffle-deck",
+    "href": "/components/card-shuffle-deck",
+    "title": "Card Shuffle Deck",
+    "icon": "Layers3",
+    "order": 48,
+    "navigation": true
+  },
+  {
     "slug": "branched-menu",
     "href": "/components/branched-menu",
     "title": "Branched Menu",

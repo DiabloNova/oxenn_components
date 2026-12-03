@@ -1,0 +1,4 @@
+import type {Metadata} from "next";
+import CardShuffleDeckDemo from "./demo";
+export const metadata:Metadata={title:"Card Shuffle Deck",description:"An animated card stack with autoplay, drag gestures, keyboard controls, and theme adaptation."};
+export default function CardShuffleDeckPage(){return <main className="min-h-screen"><header className="mx-auto max-w-4xl px-6 pt-12 text-center"><p className="text-xs font-semibold uppercase tracking-[.24em] text-neutral-500">Interactive component</p><h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Card Shuffle Deck</h1><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-neutral-500">A tactile stack that shuffles automatically or responds to clicks, keyboard input, and drag gestures.</p></header><CardShuffleDeckDemo/></main>}
