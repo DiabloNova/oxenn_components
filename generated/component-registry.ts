@@ -25,6 +25,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "hero-geometric",
+    "href": "/components/hero-geometric",
+    "title": "Hero Geometric",
+    "icon": "Waves",
+    "order": 24,
+    "navigation": true
+  },
+  {
     "slug": "gradient-blinds",
     "href": "/components/gradient-blinds",
     "title": "Gradient Blinds",
