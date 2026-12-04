@@ -93,7 +93,8 @@ export default function MatchboxCarousel({
   const [seen, setSeen] = React.useState(false);
   const [hidden, setHidden] = React.useState(false);
   const indexRef = React.useRef(index);
-  const navigationQueue = React.useRef<Array<{ dir: number; to?: number; source: "user" | "autoplay" }>>([]);
+  // Keep only the latest request made during an animation; never accumulate unbounded work.
+  const pendingNavigation = React.useRef<{ dir: number; to?: number; source: "user" | "autoplay" } | null>(null);
   const isAnimating = React.useRef(false);
   const timers = React.useRef(new Set<ReturnType<typeof setTimeout>>());
   const mounted = React.useRef(false);
@@ -114,7 +115,7 @@ export default function MatchboxCarousel({
     mounted.current = true;
     return () => {
       mounted.current = false;
-      navigationQueue.current = [];
+      pendingNavigation.current = null;
       timers.current.forEach(clearTimeout);
       timers.current.clear();
     };
@@ -150,7 +151,7 @@ export default function MatchboxCarousel({
     // Pending moves target the old collection and must not run against the new one.
     timers.current.forEach(clearTimeout);
     timers.current.clear();
-    navigationQueue.current = [];
+    pendingNavigation.current = null;
     isAnimating.current = false;
 
     const normalized = N > 0 ? mod(indexRef.current, N) : 0;
@@ -165,12 +166,13 @@ export default function MatchboxCarousel({
   const runNavigationRef = React.useRef<() => void>(() => {});
   runNavigationRef.current = () => {
     if (!mounted.current || isAnimating.current) return;
-    const request = navigationQueue.current.shift();
+    const request = pendingNavigation.current;
     if (!request) return;
+    pendingNavigation.current = null;
 
     const { count, calm: reducedMotion, onIndexChange: notify } = navigationOptions.current;
     if (count < 2) {
-      navigationQueue.current = [];
+      pendingNavigation.current = null;
       return;
     }
 
@@ -187,17 +189,18 @@ export default function MatchboxCarousel({
     setAnnounceChanges(request.source === "user");
     notify?.(target);
     const land = () => setPos({ shown: target, from: previous });
+    isAnimating.current = true;
 
     if (reducedMotion) {
       land();
       schedule(() => {
+        isAnimating.current = false;
         setAnnounceChanges(true);
         runNavigationRef.current();
       }, 0);
       return;
     }
 
-    isAnimating.current = true;
     setOpen(false);
     schedule(() => {
       setMoving(true);
@@ -216,7 +219,8 @@ export default function MatchboxCarousel({
 
   const go = React.useCallback((dir: number, to?: number, source: "user" | "autoplay" = "user") => {
     if (navigationOptions.current.count < 2) return;
-    navigationQueue.current.push({ dir, to, source });
+    // Coalesce all requests made during the current animation into the latest intent.
+    pendingNavigation.current = { dir, to, source };
     runNavigationRef.current();
   }, []);
   const next = React.useCallback(() => go(1), [go]);
@@ -315,6 +319,7 @@ export default function MatchboxCarousel({
       className={[scope, className].filter(Boolean).join(" ")}
       onKeyDown={(e) => {
         onKeyDown?.(e);
+        if (e.repeat) return;
         if (e.key === "ArrowLeft") {
           e.preventDefault();
           prev();
