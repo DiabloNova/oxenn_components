@@ -41,18 +41,18 @@ export const componentRegistry = [
     "navigation": true
   },
   {
-    "slug": "lunar-gravity-card",
-    "href": "/components/lunar-gravity-card",
-    "title": "Lunar Gravity Card",
-    "icon": "Blocks",
-    "order": 30,
-    "navigation": true
-  },
-  {
     "slug": "glass-surface",
     "href": "/components/glass-surface",
     "title": "Glass Surface",
     "icon": "Droplets",
+    "order": 30,
+    "navigation": true
+  },
+  {
+    "slug": "lunar-gravity-card",
+    "href": "/components/lunar-gravity-card",
+    "title": "Lunar Gravity Card",
+    "icon": "Blocks",
     "order": 30,
     "navigation": true
   },
