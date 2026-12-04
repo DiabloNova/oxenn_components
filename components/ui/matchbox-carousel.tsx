@@ -195,7 +195,6 @@ export default function MatchboxCarousel({
       land();
       schedule(() => {
         isAnimating.current = false;
-        setAnnounceChanges(true);
         runNavigationRef.current();
       }, 0);
       return;
@@ -212,7 +211,6 @@ export default function MatchboxCarousel({
     }, CLOSE + SHIFT);
     schedule(() => {
       isAnimating.current = false;
-      setAnnounceChanges(true);
       runNavigationRef.current();
     }, CLOSE + SHIFT + OPEN);
   };
