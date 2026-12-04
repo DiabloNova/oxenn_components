@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { hasWrapped, normalizeTint, readable, shade } from "./matchbox-carousel-utils.mjs";
 
 /**
  * MatchboxCarousel: each item is a matchbox lying on a table, its title printed on
@@ -22,7 +23,7 @@ export type MatchboxItem = {
   detail?: string;
   /** Where the open picture links to. */
   href?: string;
-  /** Sleeve colour. Text on it turns dark or light to stay readable. */
+  /** Sleeve colour in #RGB or #RRGGBB format; unsupported values use the built-in palette. */
   tint?: string;
 };
 
@@ -86,13 +87,38 @@ export default function MatchboxCarousel({
   const [pos, setPos] = React.useState({ shown: index, from: index });
   const [open, setOpen] = React.useState(true);
   const [moving, setMoving] = React.useState(false);
-  const [held, setHeld] = React.useState(false);
+  const [hovered, setHovered] = React.useState(false);
+  const [focused, setFocused] = React.useState(false);
+  const [announceChanges, setAnnounceChanges] = React.useState(true);
   const [seen, setSeen] = React.useState(false);
   const [hidden, setHidden] = React.useState(false);
-  const busyUntil = React.useRef(0);
   const indexRef = React.useRef(index);
-  const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
-  React.useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const navigationQueue = React.useRef<Array<{ dir: number; to?: number; source: "user" | "autoplay" }>>([]);
+  const isAnimating = React.useRef(false);
+  const timers = React.useRef(new Set<ReturnType<typeof setTimeout>>());
+  const mounted = React.useRef(false);
+  const previousItemCount = React.useRef(N);
+  const navigationOptions = React.useRef({ count: N, calm, onIndexChange });
+  navigationOptions.current = { count: N, calm, onIndexChange };
+
+  const schedule = React.useCallback((callback: () => void, delay: number) => {
+    const timer = setTimeout(() => {
+      timers.current.delete(timer);
+      if (mounted.current) callback();
+    }, delay);
+    timers.current.add(timer);
+    return timer;
+  }, []);
+
+  useIso(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      navigationQueue.current = [];
+      timers.current.forEach(clearTimeout);
+      timers.current.clear();
+    };
+  }, []);
 
   useIso(() => {
     const el = root.current;
@@ -117,39 +143,82 @@ export default function MatchboxCarousel({
     return () => q.removeEventListener("change", read);
   }, []);
 
-  const go = React.useCallback(
-    (dir: number, to?: number) => {
-      if (N < 2) return;
-      const busy = calm ? 300 : CLOSE + SHIFT + OPEN * 0.6;
-      // A press during a move waits for it instead of cutting it short.
-      const wait = Math.max(0, busyUntil.current - Date.now());
-      const run = () => {
-        const n = mod(to ?? indexRef.current + dir, N);
-        if (n === indexRef.current) return;
-        busyUntil.current = Date.now() + busy;
-        indexRef.current = n;
-        setIndex(n);
-        setSeq((s) => s + 1);
-        onIndexChange?.(n);
-        const land = () => setPos((p) => ({ shown: n, from: p.shown }));
-        if (calm) return land();
-        setOpen(false);
-        timers.current.push(
-          setTimeout(() => {
-            setMoving(true);
-            land();
-          }, CLOSE),
-          setTimeout(() => {
-            setMoving(false);
-            setOpen(true);
-          }, CLOSE + SHIFT)
-        );
-      };
-      if (wait > 0 && wait < busy) setTimeout(run, wait);
-      else run();
-    },
-    [N, calm, onIndexChange]
-  );
+  useIso(() => {
+    if (previousItemCount.current === N) return;
+    previousItemCount.current = N;
+
+    // Pending moves target the old collection and must not run against the new one.
+    timers.current.forEach(clearTimeout);
+    timers.current.clear();
+    navigationQueue.current = [];
+    isAnimating.current = false;
+
+    const normalized = N > 0 ? mod(indexRef.current, N) : 0;
+    indexRef.current = normalized;
+    setIndex(normalized);
+    setPos({ shown: normalized, from: normalized });
+    setMoving(false);
+    setOpen(N > 0);
+    setAnnounceChanges(true);
+  }, [N]);
+
+  const runNavigationRef = React.useRef<() => void>(() => {});
+  runNavigationRef.current = () => {
+    if (!mounted.current || isAnimating.current) return;
+    const request = navigationQueue.current.shift();
+    if (!request) return;
+
+    const { count, calm: reducedMotion, onIndexChange: notify } = navigationOptions.current;
+    if (count < 2) {
+      navigationQueue.current = [];
+      return;
+    }
+
+    const previous = indexRef.current;
+    const target = request.to === undefined ? mod(previous + request.dir, count) : mod(request.to, count);
+    if (target === previous) {
+      schedule(() => runNavigationRef.current(), 0);
+      return;
+    }
+
+    indexRef.current = target;
+    setIndex(target);
+    setSeq((value) => value + 1);
+    setAnnounceChanges(request.source === "user");
+    notify?.(target);
+    const land = () => setPos({ shown: target, from: previous });
+
+    if (reducedMotion) {
+      land();
+      schedule(() => {
+        setAnnounceChanges(true);
+        runNavigationRef.current();
+      }, 0);
+      return;
+    }
+
+    isAnimating.current = true;
+    setOpen(false);
+    schedule(() => {
+      setMoving(true);
+      land();
+    }, CLOSE);
+    schedule(() => {
+      setMoving(false);
+      setOpen(true);
+    }, CLOSE + SHIFT);
+    schedule(() => {
+      isAnimating.current = false;
+      setAnnounceChanges(true);
+      runNavigationRef.current();
+    }, CLOSE + SHIFT + OPEN);
+  };
+
+  const go = React.useCallback((dir: number, to?: number, source: "user" | "autoplay" = "user") => {
+    if (navigationOptions.current.count < 2) return;
+    navigationQueue.current.push({ dir, to, source });
+    runNavigationRef.current();
+  }, []);
   const next = React.useCallback(() => go(1), [go]);
   const prev = React.useCallback(() => go(-1), [go]);
 
@@ -171,26 +240,26 @@ export default function MatchboxCarousel({
   }, [autoplay]);
 
   React.useEffect(() => {
-    if (!autoplay || held || !seen || hidden || N < 2) return;
-    const t = setTimeout(next, clamp(interval, 1.5, 20) * 1000);
+    if (!autoplay || hovered || focused || !seen || hidden || N < 2) return;
+    const t = setTimeout(() => go(1, undefined, "autoplay"), clamp(interval, 1.5, 20) * 1000);
     return () => clearTimeout(t);
-  }, [autoplay, interval, held, seen, hidden, seq, N, next]);
+  }, [autoplay, interval, hovered, focused, seen, hidden, seq, N, go]);
 
   const g = layout(box.w, box.h, view);
-  const drag = useDrag({ onNext: next, onPrev: prev, reach: g.P, enabled: N > 1 });
+  const drag = useDrag({ onNext: next, onPrev: prev, onInteract: () => setAnnounceChanges(true), reach: g.P, enabled: N > 1 });
   const half = Math.floor((N - 1) / 2);
   const current = items[index];
 
   const boxes = items.map((it, i) => {
     const k = offset(i, pos.shown, N, half);
     // Boxes wrapping round from one end to the other jump instead of sliding across.
-    const jump = Math.abs(offset(i, pos.from, N, half) - k) > 1;
+    const jump = hasWrapped(i, pos.from, pos.shown, N);
     const active = k === 0;
     const amount = open ? 1 : 0;
     // Sideways boxes push their right-hand neighbours along to make room for the tray.
     const x = g.x0 + k * g.P + (!g.up && k > 0 ? g.slide * amount : 0) + drag.offset;
     const far = Math.abs(k) > 2;
-    const tint = it.tint || TINTS[i % TINTS.length];
+    const tint = normalizeTint(it.tint, TINTS[i % TINTS.length]);
     const out = active ? g.slide * amount : 0;
     const speed = active && !open ? CLOSE : OPEN;
     return (
@@ -254,10 +323,20 @@ export default function MatchboxCarousel({
           next();
         }
       }}
-      onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
-      onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHeld(false)}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") {
+          setHovered(true);
+          setAnnounceChanges(true);
+        }
+      }}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setHovered(false)}
+      onFocus={() => {
+        setFocused(true);
+        setAnnounceChanges(true);
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false);
+      }}
       {...drag.bind}
       {...rest}
       style={{ position: "relative", width: "100%", aspectRatio: box.w < 640 ? "3 / 4" : "16 / 10", overflow: "hidden", background: table, touchAction: "pan-y", userSelect: "none", fontFamily: "inherit", ...style }}
@@ -284,7 +363,7 @@ export default function MatchboxCarousel({
           <Arrow dir={1} onClick={next} />
         </div>
       ) : null}
-      <div className="mbx-sr" aria-live="polite">
+      <div className="mbx-sr" aria-live={announceChanges ? "polite" : "off"}>
         {current ? `${current.title}, ${index + 1} of ${N}` : ""}
       </div>
     </div>
@@ -397,7 +476,7 @@ function Tray({ g, it, out, speed, active, wasDrag }: { g: G; it: MatchboxItem; 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={it.src} alt={it.alt ?? it.title} draggable={false} decoding="async" style={{ position: "absolute", inset: e * 0.6, width: `calc(100% - ${e * 1.2}px)`, height: `calc(100% - ${e * 1.2}px)`, objectFit: "cover" }} />
         <div style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "linear-gradient(rgba(40,26,14,.28), transparent 16%), linear-gradient(90deg, rgba(40,26,14,.16), transparent 5%, transparent 95%, rgba(40,26,14,.16))" }} />
-        {active && it.href ? <a className="mbx-link" href={it.href} aria-label={[it.title, it.detail].filter(Boolean).join(", ")} onClick={(ev) => wasDrag() && ev.preventDefault()} draggable={false} /> : null}
+        {active && it.href ? <a className="mbx-link" href={it.href} aria-label={[it.title, it.detail].filter(Boolean).join(", ")} onClick={(ev) => ev.detail !== 0 && wasDrag() && ev.preventDefault()} draggable={false} /> : null}
       </div>
       <div style={{ position: "absolute", left: 0, top: 0, width: tw, height: th, transformOrigin: "50% 0", transform: "rotateX(-90deg)", background: `linear-gradient(${shade(inner, -0.12)}, ${inner})`, backfaceVisibility: "hidden" }} />
       <div style={{ position: "absolute", left: tw, top: 0, width: th, height: td, transformOrigin: "0 50%", transform: "rotateY(-90deg)", background: `linear-gradient(90deg, ${shade(inner, -0.22)}, ${shade(inner, -0.1)})`, backfaceVisibility: "hidden" }} />
@@ -409,7 +488,7 @@ function Tray({ g, it, out, speed, active, wasDrag }: { g: G; it: MatchboxItem; 
 }
 
 /** A drag that follows the finger; past a third of `reach`, or a flick, it moves on. */
-function useDrag(o: { onNext: () => void; onPrev: () => void; reach: number; enabled: boolean }) {
+function useDrag(o: { onNext: () => void; onPrev: () => void; onInteract: () => void; reach: number; enabled: boolean }) {
   const [d, setD] = React.useState(0);
   const start = React.useRef<{ x: number; y: number; t: number; id: number; locked: boolean | null } | null>(null);
   const moved = React.useRef(false);
@@ -432,6 +511,7 @@ function useDrag(o: { onNext: () => void; onPrev: () => void; reach: number; ena
       : {
           onPointerDown: (e: React.PointerEvent) => {
             if (e.button !== 0) return;
+            o.onInteract();
             start.current = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId, locked: null };
             moved.current = false;
           },
@@ -456,24 +536,6 @@ function useDrag(o: { onNext: () => void; onPrev: () => void; reach: number; ena
           onPointerCancel: end,
         },
   };
-}
-
-/** Near-black or near-white, whichever reads on the sleeve. */
-function readable(hex: string) {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
-  if (!m) return "#FBF8F3";
-  const n = parseInt(m[1], 16);
-  const l = (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
-  return l > 0.6 ? "#1E1B18" : "#FBF8F3";
-}
-
-/** Lighten (positive) or darken (negative) a hex colour. */
-function shade(hex: string, k: number) {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
-  if (!m) return hex;
-  const n = parseInt(m[1], 16);
-  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(clamp(k >= 0 ? v + (255 - v) * k : v * (1 + k), 0, 255)));
-  return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
 }
 
 const css = (s: string) => `
