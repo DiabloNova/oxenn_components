@@ -65,6 +65,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "ink-orbit-hero",
+    "href": "/components/ink-orbit-hero",
+    "title": "Ink Orbit Hero",
+    "icon": "Sparkles",
+    "order": 34,
+    "navigation": true
+  },
+  {
     "slug": "topography",
     "href": "/components/topography",
     "title": "Topography",
