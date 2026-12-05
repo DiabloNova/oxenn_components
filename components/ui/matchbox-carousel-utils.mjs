@@ -57,16 +57,13 @@ export function signedOffset(itemIndex, activeIndex, itemCount) {
 
 /**
  * True only when this item crosses the outer edge of the displayed circular row.
- * The expected offset delta follows the selected item's actual movement (including
- * accumulated requests), so crossing offset zero is not mistaken for wrapping.
+ * The animation follows the shortest representable displacement between the
+ * selected items. Accumulated input direction is used only to break exact
+ * half-cycle ties; it must not turn a short visual transition into a long jump.
  */
-export function hasWrapped(itemIndex, fromIndex, toIndex, itemCount, movementSteps) {
+export function hasWrapped(itemIndex, fromIndex, toIndex, itemCount, preferredDirection) {
   if (itemCount < 2 || fromIndex === toIndex) return false;
-  const forward = mod(toIndex - fromIndex, itemCount);
-  const shortestSteps = forward <= itemCount / 2 ? forward : forward - itemCount;
-  const steps = Number.isInteger(movementSteps) && mod(fromIndex + movementSteps, itemCount) === mod(toIndex, itemCount)
-    ? movementSteps
-    : shortestSteps;
+  const steps = shortestSteps(fromIndex, toIndex, preferredDirection, itemCount);
   const previousOffset = signedOffset(itemIndex, fromIndex, itemCount);
   const nextOffset = signedOffset(itemIndex, toIndex, itemCount);
   return nextOffset - previousOffset !== -steps;

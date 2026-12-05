@@ -45,11 +45,29 @@ test("distinguishes a two-position move from the items that actually cross the s
   assert.equal(hasWrapped(0, 0, 2, 6, 2), false);
 });
 
-test("retains the requested direction for accumulated moves longer than half a cycle", () => {
-  const forward = Array.from({ length: 6 }, (_, index) => index).filter((index) => hasWrapped(index, 1, 5, 6, 4));
-  const backward = Array.from({ length: 6 }, (_, index) => index).filter((index) => hasWrapped(index, 1, 5, 6, -2));
-  assert.deepEqual(forward, [0, 1, 2, 5]);
-  assert.deepEqual(backward, [3, 4]);
+test("uses the shortest representable animation for accumulated moves longer than half a cycle", () => {
+  const forwardIntent = Array.from({ length: 6 }, (_, index) => index).filter((index) => hasWrapped(index, 1, 5, 6, 4));
+  const backwardIntent = Array.from({ length: 6 }, (_, index) => index).filter((index) => hasWrapped(index, 1, 5, 6, -2));
+  assert.deepEqual(forwardIntent, [3, 4]);
+  assert.deepEqual(backwardIntent, [3, 4]);
+});
+
+test("keeps selected boxes animated when accumulated moves wrap past half a cycle", () => {
+  let pending = queueNavigation(null, 1, 1, undefined, "user", 3);
+  pending = queueNavigation(pending, 1, 1, undefined, "user", 3);
+  assert.deepEqual(pending, { target: 0, steps: 2, source: "user" });
+
+  const wrapped = Array.from({ length: 3 }, (_, index) => index).filter((index) => hasWrapped(index, 1, pending.target, 3, pending.steps));
+  assert.deepEqual(wrapped, [2]);
+  assert.equal(hasWrapped(0, 1, pending.target, 3, pending.steps), false);
+  assert.equal(hasWrapped(1, 1, pending.target, 3, pending.steps), false);
+});
+
+test("uses accumulated direction only to break an exact half-cycle tie", () => {
+  const forwardTie = Array.from({ length: 4 }, (_, index) => index).filter((index) => hasWrapped(index, 0, 2, 4, 2));
+  const backwardTie = Array.from({ length: 4 }, (_, index) => index).filter((index) => hasWrapped(index, 0, 2, 4, -2));
+  assert.deepEqual(forwardTie, [0, 3]);
+  assert.deepEqual(backwardTie, [1, 2]);
 });
 
 test("detects true seam crossings in both directions and for odd item counts", () => {
