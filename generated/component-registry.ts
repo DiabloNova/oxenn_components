@@ -210,4 +210,3 @@ export const componentRegistry = [
   }
 ] as const;
 export type ComponentRegistryItem = (typeof componentRegistry)[number];
-
