@@ -185,6 +185,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "wave-mesh",
+    "href": "/components/wave-mesh",
+    "title": "Wave Mesh",
+    "icon": "Waves",
+    "order": 120,
+    "navigation": true
+  },
+  {
     "slug": "fluid-glass",
     "href": "/components/fluid-glass",
     "title": "Fluid Glass",
@@ -202,3 +210,4 @@ export const componentRegistry = [
   }
 ] as const;
 export type ComponentRegistryItem = (typeof componentRegistry)[number];
+
