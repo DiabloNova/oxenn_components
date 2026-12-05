@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
-import { hasWrapped, normalizeTint, readable, shade } from "./matchbox-carousel-utils.mjs";
+import { hasWrapped, normalizeTint, queueNavigation, readable, shade, shouldRunNavigation, signedOffset } from "./matchbox-carousel-utils.mjs";
+import type { MatchboxNavigationRequest } from "./matchbox-carousel-utils.mjs";
 
 /**
  * MatchboxCarousel: each item is a matchbox lying on a table, its title printed on
@@ -53,11 +54,6 @@ const EASE = "cubic-bezier(.32,.08,.18,1)";
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const mod = (n: number, m: number) => ((n % m) + m) % m;
-/** Signed place of item i relative to the open box. */
-const offset = (i: number, at: number, N: number, half: number) => {
-  const k = mod(i - at, N);
-  return k > N - 1 - half ? k - N : k;
-};
 const useIso = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 export default function MatchboxCarousel({
@@ -84,7 +80,7 @@ export default function MatchboxCarousel({
   const [index, setIndex] = React.useState(() => mod(defaultIndex, Math.max(1, N)));
   const [seq, setSeq] = React.useState(0);
   // What the table shows lags the index: the tray closes, the row moves, then the new tray opens.
-  const [pos, setPos] = React.useState({ shown: index, from: index });
+  const [pos, setPos] = React.useState({ shown: index, from: index, steps: 0 });
   const [open, setOpen] = React.useState(true);
   const [moving, setMoving] = React.useState(false);
   const [hovered, setHovered] = React.useState(false);
@@ -94,13 +90,14 @@ export default function MatchboxCarousel({
   const [hidden, setHidden] = React.useState(false);
   const indexRef = React.useRef(index);
   // Keep only the latest request made during an animation; never accumulate unbounded work.
-  const pendingNavigation = React.useRef<{ dir: number; to?: number; source: "user" | "autoplay" } | null>(null);
+  const pendingNavigation = React.useRef<MatchboxNavigationRequest | null>(null);
   const isAnimating = React.useRef(false);
   const timers = React.useRef(new Set<ReturnType<typeof setTimeout>>());
   const mounted = React.useRef(false);
   const previousItemCount = React.useRef(N);
-  const navigationOptions = React.useRef({ count: N, calm, onIndexChange });
-  navigationOptions.current = { count: N, calm, onIndexChange };
+  const autoplayAllowed = autoplay && !hovered && !focused && seen && !hidden && N > 1;
+  const navigationOptions = React.useRef({ count: N, calm, onIndexChange, autoplayAllowed });
+  navigationOptions.current = { count: N, calm, onIndexChange, autoplayAllowed };
 
   const schedule = React.useCallback((callback: () => void, delay: number) => {
     const timer = setTimeout(() => {
@@ -145,6 +142,10 @@ export default function MatchboxCarousel({
   }, []);
 
   useIso(() => {
+    if (!autoplayAllowed && pendingNavigation.current?.source === "autoplay") pendingNavigation.current = null;
+  }, [autoplayAllowed]);
+
+  useIso(() => {
     if (previousItemCount.current === N) return;
     previousItemCount.current = N;
 
@@ -157,7 +158,7 @@ export default function MatchboxCarousel({
     const normalized = N > 0 ? mod(indexRef.current, N) : 0;
     indexRef.current = normalized;
     setIndex(normalized);
-    setPos({ shown: normalized, from: normalized });
+    setPos({ shown: normalized, from: normalized, steps: 0 });
     setMoving(false);
     setOpen(N > 0);
     setAnnounceChanges(true);
@@ -168,16 +169,20 @@ export default function MatchboxCarousel({
     if (!mounted.current || isAnimating.current) return;
     const request = pendingNavigation.current;
     if (!request) return;
-    pendingNavigation.current = null;
 
-    const { count, calm: reducedMotion, onIndexChange: notify } = navigationOptions.current;
+    const { count, calm: reducedMotion, onIndexChange: notify, autoplayAllowed: canAutoplay } = navigationOptions.current;
+    if (!shouldRunNavigation(request, canAutoplay)) {
+      pendingNavigation.current = null;
+      return;
+    }
+    pendingNavigation.current = null;
     if (count < 2) {
       pendingNavigation.current = null;
       return;
     }
 
     const previous = indexRef.current;
-    const target = request.to === undefined ? mod(previous + request.dir, count) : mod(request.to, count);
+    const target = mod(request.target, count);
     if (target === previous) {
       schedule(() => runNavigationRef.current(), 0);
       return;
@@ -188,7 +193,7 @@ export default function MatchboxCarousel({
     setSeq((value) => value + 1);
     setAnnounceChanges(request.source === "user");
     notify?.(target);
-    const land = () => setPos({ shown: target, from: previous });
+    const land = () => setPos({ shown: target, from: previous, steps: request.steps });
     isAnimating.current = true;
 
     if (reducedMotion) {
@@ -216,9 +221,9 @@ export default function MatchboxCarousel({
   };
 
   const go = React.useCallback((dir: number, to?: number, source: "user" | "autoplay" = "user") => {
-    if (navigationOptions.current.count < 2) return;
-    // Coalesce all requests made during the current animation into the latest intent.
-    pendingNavigation.current = { dir, to, source };
+    const options = navigationOptions.current;
+    if (options.count < 2 || (source === "autoplay" && !options.autoplayAllowed)) return;
+    pendingNavigation.current = queueNavigation(pendingNavigation.current, indexRef.current, dir, to, source, options.count);
     runNavigationRef.current();
   }, []);
   const next = React.useCallback(() => go(1), [go]);
@@ -242,20 +247,19 @@ export default function MatchboxCarousel({
   }, [autoplay]);
 
   React.useEffect(() => {
-    if (!autoplay || hovered || focused || !seen || hidden || N < 2) return;
+    if (!autoplayAllowed) return;
     const t = setTimeout(() => go(1, undefined, "autoplay"), clamp(interval, 1.5, 20) * 1000);
     return () => clearTimeout(t);
-  }, [autoplay, interval, hovered, focused, seen, hidden, seq, N, go]);
+  }, [autoplayAllowed, interval, seq, go]);
 
   const g = layout(box.w, box.h, view);
   const drag = useDrag({ onNext: next, onPrev: prev, onInteract: () => setAnnounceChanges(true), reach: g.P, enabled: N > 1 });
-  const half = Math.floor((N - 1) / 2);
   const current = items[index];
 
   const boxes = items.map((it, i) => {
-    const k = offset(i, pos.shown, N, half);
+    const k = signedOffset(i, pos.shown, N);
     // Boxes wrapping round from one end to the other jump instead of sliding across.
-    const jump = hasWrapped(i, pos.from, pos.shown, N);
+    const jump = hasWrapped(i, pos.from, pos.shown, N, pos.steps);
     const active = k === 0;
     const amount = open ? 1 : 0;
     // Sideways boxes push their right-hand neighbours along to make room for the tray.
@@ -317,13 +321,11 @@ export default function MatchboxCarousel({
       className={[scope, className].filter(Boolean).join(" ")}
       onKeyDown={(e) => {
         onKeyDown?.(e);
-        if (e.repeat) return;
-        if (e.key === "ArrowLeft") {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
           e.preventDefault();
-          prev();
-        } else if (e.key === "ArrowRight") {
-          e.preventDefault();
-          next();
+          if (e.repeat) return;
+          if (e.key === "ArrowLeft") prev();
+          else next();
         }
       }}
       onPointerEnter={(e) => {

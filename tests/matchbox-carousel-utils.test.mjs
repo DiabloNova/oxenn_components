@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hasWrapped, normalizeTint, readable, shade } from "../components/ui/matchbox-carousel-utils.mjs";
+import { hasWrapped, normalizeTint, queueNavigation, readable, shade, shouldRunNavigation, signedOffset } from "../components/ui/matchbox-carousel-utils.mjs";
 
 test("normalizes supported short and long hex tint values", () => {
   assert.equal(normalizeTint("#fff", "#C8553D"), "#FFFFFF");
@@ -26,9 +26,66 @@ test("shades normalized colors without changing their input", () => {
   assert.equal(shade("#000000", 0.5), "rgb(128, 128, 128)");
 });
 
-test("distinguishes actual circular wrapping from ordinary multi-step movement", () => {
-  assert.equal(hasWrapped(3, 0, 2, 6), false);
-  assert.equal(hasWrapped(4, 0, 2, 6), true);
-  assert.equal(hasWrapped(1, 0, 2, 3), true);
+test("uses one consistent signed offset range for even and odd item counts", () => {
+  assert.deepEqual(Array.from({ length: 6 }, (_, index) => signedOffset(index, 0, 6)), [0, 1, 2, 3, -2, -1]);
+  assert.deepEqual(Array.from({ length: 5 }, (_, index) => signedOffset(index, 0, 5)), [0, 1, 2, -2, -1]);
+});
+
+test("keeps ordinary one-step movement across offset zero animated", () => {
+  assert.equal(hasWrapped(0, 0, 1, 6), false);
+  assert.equal(hasWrapped(1, 0, 1, 6), false);
+  assert.equal(hasWrapped(5, 0, 1, 6), false);
+  assert.equal(hasWrapped(4, 0, 1, 6), true);
+});
+
+test("distinguishes a two-position move from the items that actually cross the seam", () => {
+  const wrapped = Array.from({ length: 6 }, (_, index) => index).filter((index) => hasWrapped(index, 0, 2, 6, 2));
+  assert.deepEqual(wrapped, [4, 5]);
+  assert.equal(hasWrapped(3, 0, 2, 6, 2), false);
+  assert.equal(hasWrapped(0, 0, 2, 6, 2), false);
+});
+
+test("retains the requested direction for accumulated moves longer than half a cycle", () => {
+  const forward = Array.from({ length: 6 }, (_, index) => index).filter((index) => hasWrapped(index, 1, 5, 6, 4));
+  const backward = Array.from({ length: 6 }, (_, index) => index).filter((index) => hasWrapped(index, 1, 5, 6, -2));
+  assert.deepEqual(forward, [0, 1, 2, 5]);
+  assert.deepEqual(backward, [3, 4]);
+});
+
+test("detects true seam crossings in both directions and for odd item counts", () => {
+  assert.equal(hasWrapped(4, 0, 1, 6, 1), true);
+  assert.equal(hasWrapped(3, 0, 5, 6, -1), true);
+  assert.equal(hasWrapped(3, 0, 2, 5, 2), true);
+  assert.equal(hasWrapped(2, 0, 2, 5, 2), false);
   assert.equal(hasWrapped(2, 1, 1, 6), false);
+});
+
+test("coalesces repeated relative user input into one pending destination", () => {
+  let pending = null;
+  for (let i = 0; i < 3; i += 1) pending = queueNavigation(pending, 1, 1, undefined, "user", 6);
+  assert.deepEqual(pending, { target: 4, steps: 3, source: "user" });
+  for (let i = 0; i < 3; i += 1) pending = queueNavigation(pending, 1, 1, undefined, "user", 6);
+  assert.deepEqual(pending, { target: 1, steps: 0, source: "user" });
+});
+
+test("does not let autoplay replace pending user navigation", () => {
+  const userPending = { target: 5, steps: -2, source: "user" };
+  assert.equal(queueNavigation(userPending, 1, 1, undefined, "autoplay", 6), userPending);
+});
+
+test("user input supersedes a pending autoplay move without inheriting its step", () => {
+  const autoPending = { target: 2, steps: 1, source: "autoplay" };
+  assert.deepEqual(queueNavigation(autoPending, 1, -1, undefined, "user", 6), { target: 0, steps: -1, source: "user" });
+});
+
+test("builds later relative input on a pending direct user selection", () => {
+  const selected = queueNavigation(null, 0, -1, 4, "user", 6);
+  assert.deepEqual(queueNavigation(selected, 0, 1, undefined, "user", 6), { target: 5, steps: -1, source: "user" });
+});
+
+test("allows user navigation while dropping autoplay requests when rotation is paused", () => {
+  assert.equal(shouldRunNavigation({ target: 2, steps: 1, source: "autoplay" }, false), false);
+  assert.equal(shouldRunNavigation({ target: 2, steps: 1, source: "autoplay" }, true), true);
+  assert.equal(shouldRunNavigation({ target: 2, steps: 1, source: "user" }, false), true);
+  assert.equal(shouldRunNavigation(null, false), false);
 });

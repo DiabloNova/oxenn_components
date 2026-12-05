@@ -47,14 +47,62 @@ export function shade(hex, amount) {
 
 const mod = (value, length) => ((value % length) + length) % length;
 
-/** True only when an item crosses the circular seam, not for ordinary multi-step moves. */
-export function hasWrapped(itemIndex, fromIndex, toIndex, itemCount) {
-  if (itemCount < 2 || fromIndex === toIndex) return false;
+/** Signed place of an item relative to the selected item. */
+export function signedOffset(itemIndex, activeIndex, itemCount) {
+  if (itemCount < 1) return 0;
   const half = Math.floor((itemCount - 1) / 2);
-  const wrapCount = (index, activeIndex) => {
-    const raw = mod(index - activeIndex, itemCount);
-    const signed = raw > itemCount - 1 - half ? raw - itemCount : raw;
-    return (raw - signed) / itemCount;
-  };
-  return wrapCount(itemIndex, fromIndex) !== wrapCount(itemIndex, toIndex);
+  const raw = mod(itemIndex - activeIndex, itemCount);
+  return raw > itemCount - 1 - half ? raw - itemCount : raw;
+}
+
+/**
+ * True only when this item crosses the outer edge of the displayed circular row.
+ * The expected offset delta follows the selected item's actual movement (including
+ * accumulated requests), so crossing offset zero is not mistaken for wrapping.
+ */
+export function hasWrapped(itemIndex, fromIndex, toIndex, itemCount, movementSteps) {
+  if (itemCount < 2 || fromIndex === toIndex) return false;
+  const forward = mod(toIndex - fromIndex, itemCount);
+  const shortestSteps = forward <= itemCount / 2 ? forward : forward - itemCount;
+  const steps = Number.isInteger(movementSteps) && mod(fromIndex + movementSteps, itemCount) === mod(toIndex, itemCount)
+    ? movementSteps
+    : shortestSteps;
+  const previousOffset = signedOffset(itemIndex, fromIndex, itemCount);
+  const nextOffset = signedOffset(itemIndex, toIndex, itemCount);
+  return nextOffset - previousOffset !== -steps;
+}
+
+const shortestSteps = (fromIndex, toIndex, direction, itemCount) => {
+  const forward = mod(toIndex - fromIndex, itemCount);
+  if (forward === 0) return 0;
+  if (forward * 2 < itemCount) return forward;
+  if (forward * 2 > itemCount) return forward - itemCount;
+  return Math.sign(direction) < 0 ? -forward : forward;
+};
+
+/**
+ * Keep one pending destination while preserving ordered user intent. Autoplay
+ * never replaces pending work; direct selection replaces prior intent; later
+ * relative inputs build on the pending user destination.
+ */
+export function queueNavigation(pending, currentIndex, direction, targetIndex, source, itemCount) {
+  if (itemCount < 2) return null;
+  if (source === "autoplay" && pending) return pending;
+
+  let steps;
+  if (source === "user" && targetIndex !== undefined) {
+    steps = shortestSteps(currentIndex, targetIndex, direction, itemCount);
+  } else if (source === "user" && pending?.source === "user") {
+    steps = pending.steps + Math.sign(direction);
+  } else {
+    steps = Math.sign(direction);
+  }
+  const remainder = Math.abs(steps) % itemCount;
+  steps = Math.sign(steps) * remainder;
+  return { target: mod(currentIndex + steps, itemCount), steps, source };
+}
+
+/** User navigation remains valid; autoplay runs only while rotation is eligible. */
+export function shouldRunNavigation(request, autoplayAllowed) {
+  return request?.source === "user" || (request?.source === "autoplay" && autoplayAllowed);
 }
