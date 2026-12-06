@@ -2,7 +2,7 @@
 
 import React, { useRef, useMemo, Suspense, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, useTexture, Environment } from "@react-three/drei";
+import { OrbitControls, useTexture, Environment, useCursor } from "@react-three/drei";
 import * as THREE from "three";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,8 @@ const RADIUS = 2.0;
 
 const RealisticMoon = ({ onClick }: { onClick?: () => void }) => {
   const meshRef = useRef<THREE.Mesh>(null);
+  const [hovered, setHovered] = useState(false);
+  useCursor(hovered);
 
   const colorMap = useTexture("https://cdn.21st.dev/assets/mirror/fc/fcb0f1f5548e6e18d40063dd55c6aacd3daedf2407b181dab85b61e22bf9fe57.jpg");
 
@@ -23,8 +25,8 @@ const RealisticMoon = ({ onClick }: { onClick?: () => void }) => {
       castShadow 
       receiveShadow 
       onClick={onClick}
-      onPointerOver={() => document.body.style.cursor = 'pointer'} 
-      onPointerOut={() => document.body.style.cursor = 'auto'}
+      onPointerOver={() => setHovered(true)}
+      onPointerOut={() => setHovered(false)}
    >
       <sphereGeometry args={[RADIUS, 64, 64]} />
       <meshStandardMaterial 
@@ -87,10 +89,13 @@ const [ringPositions, ringColors, ringRandoms] = (() => {
 
 const ParticleRing = ({ ringState, massiveAsteroidsRef }: { ringState: 'hidden' | 'animating' | 'visible', massiveAsteroidsRef: React.MutableRefObject<Float32Array> }) => {
   const pointsRef = useRef<THREE.Points>(null);
+  const inverseMatrix = useMemo(() => new THREE.Matrix4(), []);
+  const asteroidPosition = useMemo(() => new THREE.Vector3(), []);
+  const localAsteroids = useMemo(() => new Float32Array(75 * 4), []);
 
   const uniforms = useRef({
     uProgress: { value: ringState === 'visible' ? 1.0 : 0.0 },
-    uAsteroids: { value: new Float32Array(75 * 4) },
+    uAsteroids: { value: localAsteroids },
     time: { value: 0 }
   });
 
@@ -99,21 +104,18 @@ const ParticleRing = ({ ringState, massiveAsteroidsRef }: { ringState: 'hidden' 
       pointsRef.current.rotation.y -= delta * 0.02;
       pointsRef.current.updateMatrix();
 
-      const invMat = new THREE.Matrix4().copy(pointsRef.current.matrix).invert();
-      const localAsteroids = new Float32Array(75 * 4);
-      for(let i=0; i<75; i++) {
-        const ast = new THREE.Vector3(
-          massiveAsteroidsRef.current[i*4],
-          massiveAsteroidsRef.current[i*4+1],
-          massiveAsteroidsRef.current[i*4+2]
-        );
-        ast.applyMatrix4(invMat);
-        localAsteroids[i*4] = ast.x;
-        localAsteroids[i*4+1] = ast.y;
-        localAsteroids[i*4+2] = ast.z;
-        localAsteroids[i*4+3] = massiveAsteroidsRef.current[i*4+3];
+      const invMat = inverseMatrix.copy(pointsRef.current.matrix).invert();
+      for (let i = 0; i < 75; i++) {
+        asteroidPosition.set(
+          massiveAsteroidsRef.current[i * 4],
+          massiveAsteroidsRef.current[i * 4 + 1],
+          massiveAsteroidsRef.current[i * 4 + 2],
+        ).applyMatrix4(invMat);
+        localAsteroids[i * 4] = asteroidPosition.x;
+        localAsteroids[i * 4 + 1] = asteroidPosition.y;
+        localAsteroids[i * 4 + 2] = asteroidPosition.z;
+        localAsteroids[i * 4 + 3] = massiveAsteroidsRef.current[i * 4 + 3];
       }
-      uniforms.current.uAsteroids.value = localAsteroids;
     }
     uniforms.current.time.value = state.clock.elapsedTime;
 
@@ -127,7 +129,7 @@ const ParticleRing = ({ ringState, massiveAsteroidsRef }: { ringState: 'hidden' 
     }
   });
 
-  const onBeforeCompile = (shader: any) => {
+  const onBeforeCompile = (shader: Parameters<THREE.MeshStandardMaterial["onBeforeCompile"]>[0]) => {
     shader.uniforms.uProgress = uniforms.current.uProgress;
     shader.uniforms.uAsteroids = uniforms.current.uAsteroids;
     shader.uniforms.time = uniforms.current.time;
@@ -347,6 +349,54 @@ const AsteroidBelt = ({ ringState, massiveAsteroidsRef }: { ringState: 'hidden' 
   );
 };
 
+class SceneErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error("Lunar Gravity 3D scene failed to render", error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex h-full w-full items-center justify-center bg-black/80 p-6 text-center text-zinc-300" role="alert">
+          <div>
+            <p className="mb-3 text-sm">The 3D scene could not be loaded.</p>
+            <button type="button" className="rounded-full border border-white/20 px-4 py-2 text-sm transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => this.setState({ hasError: false })}>
+              Retry 3D scene
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
+function MobileFriendlyOrbitControls() {
+  const controlsRef = useRef<React.ComponentRef<typeof OrbitControls>>(null);
+
+  React.useEffect(() => {
+    const element = controlsRef.current?.domElement;
+    if (!element) return;
+    const previousTouchAction = element.style.touchAction;
+    element.style.touchAction = "pan-y";
+    return () => {
+      element.style.touchAction = previousTouchAction;
+    };
+  }, []);
+
+  return <OrbitControls ref={controlsRef} enableZoom={false} enablePan={false} autoRotate={false} />;
+}
+
 export interface LunarGravityCardProps {
   className?: string;
   title?: React.ReactNode;
@@ -385,14 +435,13 @@ export default function LunarGravityCard({
      
       <div className="relative md:absolute md:right-0 md:top-0 w-full h-[450px] md:h-full md:w-[65%] pointer-events-auto z-0 flex items-center justify-center">
         <div className="absolute inset-0 w-full h-full">
+          <SceneErrorBoundary>
           <Canvas shadows camera={{ position: [0, 4, 10], fov: 45 }} dpr={[1, 2]}>
-            <Environment preset="city" />
-
             <ambientLight intensity={0.02} />
             <directionalLight position={[8, 5, 5]} intensity={1.5} color="#ffffff" castShadow shadow-mapSize={[2048, 2048]} />
             <directionalLight position={[-5, -3, -5]} intensity={0.15} color="#4a90e2" />
 
-            <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />
+            <MobileFriendlyOrbitControls />
 
             <group rotation={[Math.PI / 8, 0, 0]}>
               <Suspense fallback={null}>
@@ -403,6 +452,7 @@ export default function LunarGravityCard({
               </Suspense>
             </group>
           </Canvas>
+          </SceneErrorBoundary>
         </div>
       </div>
 

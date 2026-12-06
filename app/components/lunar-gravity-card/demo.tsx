@@ -11,7 +11,8 @@ export default function Demo() {
         
         <LunarGravityCard />
         <div
-          className="absolute top-6 right-6 md:top-8 md:right-8 w-10 h-10 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full flex items-center justify-center z-50 text-white/50 hover:text-white backdrop-blur-md transition-all hover:scale-110"
+          aria-hidden="true"
+          className="pointer-events-none absolute top-6 right-6 md:top-8 md:right-8 w-10 h-10 bg-white/5 border border-white/10 rounded-full flex items-center justify-center z-50 text-white/50 backdrop-blur-md transition-all"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="10"></circle>
