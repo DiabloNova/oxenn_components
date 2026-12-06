@@ -49,6 +49,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "lunar-gravity-card",
+    "href": "/components/lunar-gravity-card",
+    "title": "Lunar Gravity Card",
+    "icon": "Blocks",
+    "order": 30,
+    "navigation": true
+  },
+  {
     "slug": "metallic-paint",
     "href": "/components/metallic-paint",
     "title": "Metallic Paint",
@@ -70,6 +78,11 @@ export const componentRegistry = [
     "title": "Glass Prism Hero",
     "icon": "Sparkles",
     "order": 33,
+    "slug": "ink-orbit-hero",
+    "href": "/components/ink-orbit-hero",
+    "title": "Ink Orbit Hero",
+    "icon": "Sparkles",
+    "order": 34,
     "navigation": true
   },
   {
@@ -78,6 +91,14 @@ export const componentRegistry = [
     "title": "Matchbox Carousel",
     "icon": "Layers3",
     "order": 35,
+    "navigation": true
+  },
+  {
+    "slug": "glow-menu",
+    "href": "/components/glow-menu",
+    "title": "Glow Menu",
+    "icon": "Sparkles",
+    "order": 36,
     "navigation": true
   },
   {
@@ -198,6 +219,14 @@ export const componentRegistry = [
     "title": "Interactive Workflow Blueprint",
     "icon": "Workflow",
     "order": 110,
+    "navigation": true
+  },
+  {
+    "slug": "wave-mesh",
+    "href": "/components/wave-mesh",
+    "title": "Wave Mesh",
+    "icon": "Waves",
+    "order": 120,
     "navigation": true
   },
   {
