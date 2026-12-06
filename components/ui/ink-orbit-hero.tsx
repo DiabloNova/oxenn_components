@@ -287,14 +287,56 @@ function DemoDialog({ steps, onClose, reduced }: { steps: InkDemoStep[]; onClose
   const closeRef = React.useRef(null as HTMLButtonElement | null)
   const per = 1.6
   const total = steps.length * per
+  const dialogRef = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
-    closeRef.current?.focus()
     const prev = document.activeElement as HTMLElement | null
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose()
-    addEventListener("keydown", onKey)
+    const dialog = dialogRef.current
+    if (!dialog) return
+    const background = dialog.closest(".ih-root")?.querySelector(".ih-shell") as HTMLElement | null
+    const wasInert = background?.inert ?? false
+    if (background) background.inert = true
+
+    const getFocusable = () => Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'a[href],area[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((element) => !element.hidden && element.getAttribute("aria-hidden") !== "true" && element.getClientRects().length > 0)
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault()
+        onClose()
+        return
+      }
+      if (event.key !== "Tab") return
+      const items = getFocusable()
+      if (!items.length) {
+        event.preventDefault()
+        dialog.focus()
+        return
+      }
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    const onFocusIn = (event: FocusEvent) => {
+      if (!dialog.contains(event.target as Node)) closeRef.current?.focus()
+    }
+
+    closeRef.current?.focus()
+    document.addEventListener("keydown", onKey)
+    document.addEventListener("focusin", onFocusIn)
     return () => {
-      removeEventListener("keydown", onKey)
-      prev?.focus?.()
+      document.removeEventListener("keydown", onKey)
+      document.removeEventListener("focusin", onFocusIn)
+      if (background) background.inert = wasInert
+      if (prev?.isConnected) prev.focus()
     }
   }, [onClose])
   React.useEffect(() => {
@@ -313,7 +355,7 @@ function DemoDialog({ steps, onClose, reduced }: { steps: InkDemoStep[]; onClose
   const done = elapsed >= total
   return (
     <div className="ih-modal" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="ih-dialog" role="dialog" aria-modal="true" aria-label="Product demo">
+      <div ref={dialogRef} className="ih-dialog" role="dialog" aria-modal="true" aria-label="Product demo" tabIndex={-1}>
         <div className="ih-dialog-head">
           <span>
             <i className="ih-live" />
@@ -759,7 +801,7 @@ function InkOrbitSculpture({
       if (s.morphT < 1) s.morphT = Math.min(1, s.morphT + dt / 1.3)
       if (s.ring > 0) s.ring = Math.max(0, s.ring - dt / 1.1)
       const moving =
-        !s.reduced || s.drag || Math.abs(s.vyaw) > 0.002 || Math.abs(s.vpitch) > 0.002 || s.morphT < 1 || s.ring > 0 ||
+        (!s.reduced && Math.abs(s.spin) > 0.002) || s.drag || Math.abs(s.vyaw) > 0.002 || Math.abs(s.vpitch) > 0.002 || s.morphT < 1 || s.ring > 0 ||
         Math.abs(s.tLeanYaw - s.leanYaw) > 0.001 || Math.abs(s.tLeanPitch - s.leanPitch) > 0.001
       if (!moving && !s.dirty) return
       s.dirty = false
@@ -963,9 +1005,18 @@ function InkOrbitSculpture({
     s.vpitch = clamp(s.vpitch, -3, 3)
     if (Math.hypot(e.clientX - s.downX, e.clientY - s.downY) < 4) reforge()
   }
+  const onPointerCancel = () => {
+    const s = st.current
+    if (!s.drag) return
+    s.drag = false
+    s.vyaw = clamp(s.vyaw, -6, 6)
+    s.vpitch = clamp(s.vpitch, -3, 3)
+    s.dirty = true
+  }
   const onLeave = () => {
     st.current.tLeanYaw = 0
     st.current.tLeanPitch = 0
+    st.current.dirty = true
   }
   const onKey = (e: KeyCanvasEv) => {
     if (!interactive) return
@@ -1002,7 +1053,7 @@ function InkOrbitSculpture({
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
+        onPointerCancel={onPointerCancel}
         onPointerLeave={onLeave}
         onKeyDown={onKey}
         className="ios-canvas motion-reduce:animate-none"
