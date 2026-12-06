@@ -480,7 +480,7 @@ export const GlassPrismHero = React.forwardRef<GlassPrismHeroHandle, GlassPrismH
             {description && (
               <p className={`m-0 max-w-[600px] text-[17px] leading-[25px] tracking-[-0.02em] text-muted-foreground ${fade} delay-100`}>{description}</p>
             )}
-            {actions && <div aria-hidden={!actionsVisible} inert={!actionsVisible} className={`pointer-events-auto mt-[22px] flex flex-wrap justify-center gap-2.5 ${fade} delay-200`}>{actions}</div>}
+            {actions && <div aria-hidden={!(noGL || actionsVisible)} inert={!(noGL || actionsVisible)} className={`pointer-events-auto mt-[22px] flex flex-wrap justify-center gap-2.5 ${fade} delay-200`}>{actions}</div>}
           </div>
         </div>
 
