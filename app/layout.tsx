@@ -1,11 +1,11 @@
-import type { Metadata } from "next"
-import "./globals.css"
-import { ThemeProvider } from "next-themes"
+import type { Metadata } from "next";
+import "./globals.css";
+import { ThemeProvider } from "next-themes";
 
 export const metadata: Metadata = {
-  title: "Oxenn Component Lab",
-  description: "Interactive React components and interface experiments.",
-}
+  title: "Forme — Animated Sidebar Component",
+  description: "A minimal, animated, collapsible sidebar component built with Next.js and TypeScript.",
+};
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -16,5 +16,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </ThemeProvider>
       </body>
     </html>
-  )
+  );
 }
