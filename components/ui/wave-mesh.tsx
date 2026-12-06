@@ -20,17 +20,34 @@ type Props = {
   children?: ReactNode;
 };
 
+const DEFAULT_COLORS: [string, string, string] = ["#06070a", "#c9d6ea", "#f0b37a"];
 const CAM = 0.62; // camera height above the ground
 const NEAR = 0.35,
   FAR = 3.4;
 
+function normalizeHexColor(value: string, fallback: string): string {
+  let hex = value.trim().replace(/^#/, "");
+  if (/^[\da-f]{3}$/i.test(hex)) hex = hex.split("").map((part) => part + part).join("");
+  if (/^[\da-f]{4}$/i.test(hex)) hex = hex.split("").map((part) => part + part).join("");
+  return /^[\da-f]{6}(?:[\da-f]{2})?$/i.test(hex) ? `#${hex}` : fallback;
+}
+
+function parseHexColor(value: string, fallback: string) {
+  const hex = normalizeHexColor(value, fallback).slice(1);
+  return {
+    rgb: `${parseInt(hex.slice(0, 2), 16)},${parseInt(hex.slice(2, 4), 16)},${parseInt(hex.slice(4, 6), 16)}`,
+    alpha: hex.length === 8 ? parseInt(hex.slice(6, 8), 16) / 255 : 1,
+  };
+}
+
 export function WaveMesh({
-  colors = ["#06070a", "#c9d6ea", "#f0b37a"],
+  colors = DEFAULT_COLORS,
   crests = false,
   className = "",
   children,
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const [backgroundColor, dotColorValue, accentColorValue] = colors;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -46,12 +63,8 @@ export function WaveMesh({
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const coarse = !matchMedia("(hover: hover) and (pointer: fine)").matches;
     const dpr = Math.min(devicePixelRatio, 2);
-    const hex = (h: string) => {
-      const n = parseInt(h.slice(1), 16);
-      return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
-    };
-    const dot = hex(colors[1]),
-      accent = hex(colors[2]);
+    const dot = parseHexColor(dotColorValue, "#c9d6ea");
+    const accent = parseHexColor(accentColorValue, "#f0b37a");
     let W = 0,
       H = 0,
       cols = 0,
@@ -115,7 +128,7 @@ export function WaveMesh({
         const z = FAR * Math.pow(NEAR / FAR, j / (rows - 1));
         const fog = Math.pow(1 - (z - NEAR) / (FAR - NEAR), 1.25);
         const size = Math.max(0.8, Math.min(3.2, 2.3 / z));
-        ctx.fillStyle = `rgba(${dot},${(0.12 + fog * 0.85).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${dot.rgb},${(dot.alpha * (0.12 + fog * 0.85)).toFixed(3)})`;
         for (let i = 0; i < cols; i++) {
           const x = -hw + (i / (cols - 1)) * hw * 2;
           const y = height(x, z, t);
@@ -130,7 +143,7 @@ export function WaveMesh({
         }
       }
       for (let k = 0; k < hot.length; k += 4) {
-        ctx.fillStyle = `rgba(${accent},${(0.2 + hot[k + 3] * 0.8).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${accent.rgb},${(accent.alpha * (0.2 + hot[k + 3] * 0.8)).toFixed(3)})`;
         const s = hot[k + 2] * 1.15;
         ctx.fillRect(hot[k] - s / 2, hot[k + 1] - s / 2, s, s);
       }
@@ -211,14 +224,14 @@ export function WaveMesh({
       window.removeEventListener("pointerdown", onDown);
       canvas.remove();
     };
-  }, [colors, crests]);
+  }, [dotColorValue, accentColorValue, crests]);
 
   return (
     <div
       ref={hostRef}
       className={`relative isolate overflow-hidden ${className}`}
       style={{
-        background: `radial-gradient(120% 60% at 50% 30%, rgb(${parseInt(colors[1].slice(1, 3), 16)} ${parseInt(colors[1].slice(3, 5), 16)} ${parseInt(colors[1].slice(5, 7), 16)} / 0.07), transparent 60%), ${colors[0]}`,
+        background: `radial-gradient(120% 60% at 50% 30%, rgba(${dotColorValue.startsWith("#") ? parseHexColor(dotColorValue, "#c9d6ea").rgb : "201,214,234"}, ${parseHexColor(dotColorValue, "#c9d6ea").alpha * 0.07}), transparent 60%), ${normalizeHexColor(backgroundColor, "#06070a")}`,
       }}
     >
       {children && <div className="relative z-[1] h-full">{children}</div>}
