@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { motion } from "framer-motion"
+import { motion, type Transition, type Variants } from "framer-motion"
 import { useTheme } from "next-themes"
 import { cn } from "@/lib/utils"
 import { LucideIcon } from "lucide-react"
@@ -12,25 +12,26 @@ interface MenuItem {
   href: string
   gradient: string
   iconColor: string
+  hoverIconColor?: string
 }
 
-interface MenuBarProps extends React.HTMLAttributes<HTMLDivElement> {
+type MenuBarProps = Omit<React.ComponentPropsWithoutRef<typeof motion.nav>, "children"> & {
   items: MenuItem[]
   activeItem?: string
   onItemClick?: (label: string) => void
 }
 
-const itemVariants = {
+const itemVariants: Variants = {
   initial: { rotateX: 0, opacity: 1 },
   hover: { rotateX: -90, opacity: 0 },
 }
 
-const backVariants = {
+const backVariants: Variants = {
   initial: { rotateX: 90, opacity: 0 },
   hover: { rotateX: 0, opacity: 1 },
 }
 
-const glowVariants = {
+const glowVariants: Variants = {
   initial: { opacity: 0, scale: 0.8 },
   hover: {
     opacity: 1,
@@ -42,7 +43,7 @@ const glowVariants = {
   },
 }
 
-const navGlowVariants = {
+const navGlowVariants: Variants = {
   initial: { opacity: 0 },
   hover: {
     opacity: 1,
@@ -53,17 +54,17 @@ const navGlowVariants = {
   },
 }
 
-const sharedTransition = {
+const sharedTransition: Transition = {
   type: "spring",
   stiffness: 100,
   damping: 20,
   duration: 0.5,
 }
 
-export const MenuBar = React.forwardRef<HTMLDivElement, MenuBarProps>(
+export const MenuBar = React.forwardRef<React.ComponentRef<typeof motion.nav>, MenuBarProps>(
   ({ className, items, activeItem, onItemClick, ...props }, ref) => {
-    const { theme } = useTheme()
-    const isDarkTheme = theme === "dark"
+    const { resolvedTheme } = useTheme()
+    const isDarkTheme = resolvedTheme === "dark"
 
     return (
       <motion.nav
@@ -77,7 +78,7 @@ export const MenuBar = React.forwardRef<HTMLDivElement, MenuBarProps>(
         {...props}
       >
         <motion.div
-          className={`absolute -inset-2 bg-gradient-radial from-transparent ${
+          className={`absolute -inset-2 bg-radial from-transparent ${
             isDarkTheme
               ? "via-blue-400/30 via-30% via-purple-400/30 via-60% via-red-400/30 via-90%"
               : "via-blue-400/20 via-30% via-purple-400/20 via-60% via-red-400/20 via-90%"
@@ -91,9 +92,14 @@ export const MenuBar = React.forwardRef<HTMLDivElement, MenuBarProps>(
 
             return (
               <motion.li key={item.label} className="relative">
-                <button
-                  type="button"
-                  onClick={() => onItemClick?.(item.label)}
+                <a
+                  href={item.href}
+                  onClick={(event) => {
+                    if (onItemClick) {
+                      event.preventDefault()
+                      onItemClick(item.label)
+                    }
+                  }}
                   className="block w-full"
                   aria-current={isActive ? "page" : undefined}
                 >
@@ -131,7 +137,7 @@ export const MenuBar = React.forwardRef<HTMLDivElement, MenuBarProps>(
                         className={cn(
                           "transition-colors duration-300",
                           isActive ? item.iconColor : "text-foreground",
-                          `group-hover:${item.iconColor}`,
+                          item.hoverIconColor,
                         )}
                       >
                         <Icon className="h-5 w-5" />
@@ -139,6 +145,7 @@ export const MenuBar = React.forwardRef<HTMLDivElement, MenuBarProps>(
                       <span>{item.label}</span>
                     </motion.div>
                     <motion.div
+                      aria-hidden="true"
                       className={cn(
                         "flex items-center gap-2 px-4 py-2 absolute inset-0 z-10 bg-transparent transition-colors rounded-xl",
                         isActive
@@ -157,7 +164,7 @@ export const MenuBar = React.forwardRef<HTMLDivElement, MenuBarProps>(
                         className={cn(
                           "transition-colors duration-300",
                           isActive ? item.iconColor : "text-foreground",
-                          `group-hover:${item.iconColor}`,
+                          item.hoverIconColor,
                         )}
                       >
                         <Icon className="h-5 w-5" />
@@ -165,7 +172,7 @@ export const MenuBar = React.forwardRef<HTMLDivElement, MenuBarProps>(
                       <span>{item.label}</span>
                     </motion.div>
                   </motion.div>
-                </button>
+                </a>
               </motion.li>
             )
           })}
