@@ -44,7 +44,7 @@ const menuItems = [
 ]
 
 export function MenuBarDemo() {
-  const [activeItem, setActiveItem] = useState<string>("Home")
+  const [activeItem, setActiveItem] = useState<string>("Notifications")
 
   return (
     <MenuBar

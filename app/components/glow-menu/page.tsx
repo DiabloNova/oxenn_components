@@ -25,12 +25,14 @@ export default function GlowMenuPage() {
           </p>
         </section>
 
-        <section aria-label="Glow Menu interactive demo" className="relative overflow-hidden rounded-[2rem] border border-border bg-card px-5 py-20 sm:px-10">
+        <section aria-label="Glow Menu interactive demo" className="relative overflow-hidden rounded-[2rem] border border-border bg-card px-4 py-16 sm:px-8 sm:py-20">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.10),transparent_55%)]" />
-          <div className="relative flex min-h-32 items-center justify-center">
+          <div className="relative flex min-h-32 w-full items-center justify-center">
             <MenuBarDemo />
           </div>
-          <p className="relative mt-12 text-center text-xs tracking-wide text-muted-foreground">Select an item to change its active glow. Hover the navigation to reveal the ambient light.</p>
+          <p className="relative mt-12 text-center text-xs tracking-wide text-muted-foreground">
+            Select an item to change its active glow. Hover the navigation to reveal the ambient light.
+          </p>
         </section>
 
         <section className="grid gap-8 border-b border-border py-12 md:grid-cols-3">

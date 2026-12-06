@@ -4,7 +4,7 @@ import * as React from "react"
 import { motion, type Transition, type Variants } from "framer-motion"
 import { useTheme } from "next-themes"
 import { cn } from "@/lib/utils"
-import { LucideIcon } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 
 interface MenuItem {
   icon: LucideIcon | React.ComponentType<React.SVGProps<SVGSVGElement>>
@@ -61,6 +61,9 @@ const sharedTransition: Transition = {
   duration: 0.5,
 }
 
+const menuFaceClassName =
+  "relative z-10 flex min-h-16 w-full items-center justify-center gap-3 rounded-xl bg-transparent px-3 py-3 text-center font-normal tracking-tight transition-colors sm:min-h-20 sm:gap-4 sm:px-4 sm:py-4 xl:gap-5 xl:px-5"
+
 export const MenuBar = React.forwardRef<React.ComponentRef<typeof motion.nav>, MenuBarProps>(
   ({ className, items, activeItem, onItemClick, ...props }, ref) => {
     const { resolvedTheme } = useTheme()
@@ -69,8 +72,9 @@ export const MenuBar = React.forwardRef<React.ComponentRef<typeof motion.nav>, M
     return (
       <motion.nav
         ref={ref}
+        aria-label="Main navigation"
         className={cn(
-          "p-2 rounded-2xl bg-gradient-to-b from-background/80 to-background/40 backdrop-blur-lg border border-border/40 shadow-lg relative overflow-hidden",
+          "relative mx-auto flex min-h-[112px] w-full max-w-[1328px] items-center overflow-hidden rounded-[2rem] border border-border/50 bg-gradient-to-b from-background/95 to-background/80 px-3 py-3 shadow-[0_16px_34px_-22px_rgba(0,0,0,0.38),0_5px_12px_-8px_rgba(0,0,0,0.14)] backdrop-blur-xl sm:min-h-[132px] sm:rounded-[2.25rem] sm:px-5 sm:py-4 lg:min-h-[146px]",
           className,
         )}
         initial="initial"
@@ -78,20 +82,22 @@ export const MenuBar = React.forwardRef<React.ComponentRef<typeof motion.nav>, M
         {...props}
       >
         <motion.div
-          className={`absolute -inset-2 bg-radial from-transparent ${
+          aria-hidden="true"
+          className={`pointer-events-none absolute -inset-2 z-0 rounded-3xl bg-radial from-transparent ${
             isDarkTheme
               ? "via-blue-400/30 via-30% via-purple-400/30 via-60% via-red-400/30 via-90%"
               : "via-blue-400/20 via-30% via-purple-400/20 via-60% via-red-400/20 via-90%"
-          } to-transparent rounded-3xl z-0 pointer-events-none`}
+          } to-transparent`}
           variants={navGlowVariants}
         />
-        <ul className="flex items-center gap-2 relative z-10">
+
+        <ul className="relative z-10 m-0 grid w-full list-none grid-cols-1 items-center gap-1 p-0 min-[480px]:grid-cols-2 lg:grid-cols-4 lg:gap-2">
           {items.map((item) => {
             const Icon = item.icon
             const isActive = item.label === activeItem
 
             return (
-              <motion.li key={item.label} className="relative">
+              <motion.li key={item.label} className="relative min-w-0">
                 <a
                   href={item.href}
                   onClick={(event) => {
@@ -100,17 +106,19 @@ export const MenuBar = React.forwardRef<React.ComponentRef<typeof motion.nav>, M
                       onItemClick(item.label)
                     }
                   }}
-                  className="block w-full"
+                  className="group flex min-h-20 w-full items-center justify-center rounded-2xl px-2 py-3 text-inherit no-underline decoration-transparent outline-none transition-colors focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:min-h-24 sm:px-3 sm:py-4 lg:min-h-28 lg:px-4"
                   aria-current={isActive ? "page" : undefined}
+                  style={{ textDecoration: "none" }}
                 >
                   <motion.div
-                    className="block rounded-xl overflow-visible group relative"
+                    className="relative block w-full rounded-xl"
                     style={{ perspective: "600px" }}
                     whileHover="hover"
                     initial="initial"
                   >
                     <motion.div
-                      className="absolute inset-0 z-0 pointer-events-none"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 z-0 rounded-2xl"
                       variants={glowVariants}
                       animate={isActive ? "hover" : "initial"}
                       style={{
@@ -119,9 +127,10 @@ export const MenuBar = React.forwardRef<React.ComponentRef<typeof motion.nav>, M
                         borderRadius: "16px",
                       }}
                     />
+
                     <motion.div
                       className={cn(
-                        "flex items-center gap-2 px-4 py-2 relative z-10 bg-transparent transition-colors rounded-xl",
+                        menuFaceClassName,
                         isActive
                           ? "text-foreground"
                           : "text-muted-foreground group-hover:text-foreground",
@@ -135,19 +144,23 @@ export const MenuBar = React.forwardRef<React.ComponentRef<typeof motion.nav>, M
                     >
                       <span
                         className={cn(
-                          "transition-colors duration-300",
+                          "shrink-0 transition-colors duration-300",
                           isActive ? item.iconColor : "text-foreground",
                           item.hoverIconColor,
                         )}
                       >
-                        <Icon className="h-5 w-5" />
+                        <Icon aria-hidden="true" focusable="false" className="h-7 w-7 sm:h-8 sm:w-8 xl:h-9 xl:w-9" />
                       </span>
-                      <span>{item.label}</span>
+                      <span className="whitespace-nowrap text-lg sm:text-xl xl:text-[2rem]">
+                        {item.label}
+                      </span>
                     </motion.div>
+
                     <motion.div
                       aria-hidden="true"
                       className={cn(
-                        "flex items-center gap-2 px-4 py-2 absolute inset-0 z-10 bg-transparent transition-colors rounded-xl",
+                        menuFaceClassName,
+                        "absolute inset-0",
                         isActive
                           ? "text-foreground"
                           : "text-muted-foreground group-hover:text-foreground",
@@ -162,14 +175,16 @@ export const MenuBar = React.forwardRef<React.ComponentRef<typeof motion.nav>, M
                     >
                       <span
                         className={cn(
-                          "transition-colors duration-300",
+                          "shrink-0 transition-colors duration-300",
                           isActive ? item.iconColor : "text-foreground",
                           item.hoverIconColor,
                         )}
                       >
-                        <Icon className="h-5 w-5" />
+                        <Icon aria-hidden="true" focusable="false" className="h-7 w-7 sm:h-8 sm:w-8 xl:h-9 xl:w-9" />
                       </span>
-                      <span>{item.label}</span>
+                      <span className="whitespace-nowrap text-lg sm:text-xl xl:text-[2rem]">
+                        {item.label}
+                      </span>
                     </motion.div>
                   </motion.div>
                 </a>
