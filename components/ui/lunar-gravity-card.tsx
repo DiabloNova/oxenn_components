@@ -369,7 +369,7 @@ class SceneErrorBoundary extends React.Component<
         <div className="flex h-full w-full items-center justify-center bg-black/80 p-6 text-center text-zinc-300" role="alert">
           <div>
             <p className="mb-3 text-sm">The 3D scene could not be loaded.</p>
-            <button type="button" className="rounded-full border border-white/20 px-4 py-2 text-sm transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => this.setState({ hasError: false })}>
+            <button type="button" className="rounded-full border border-white/20 px-4 py-2 text-sm transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => window.location.reload()}>
               Retry 3D scene
             </button>
           </div>
