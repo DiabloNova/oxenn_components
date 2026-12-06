@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   MotionConfig,
   motion,
+  type HTMLMotionProps,
   type Transition,
   type Variants,
 } from "framer-motion";
@@ -19,7 +20,7 @@ export interface MenuItem {
   iconColor: string;
 }
 
-export interface MenuBarProps extends React.HTMLAttributes<HTMLElement> {
+export interface MenuBarProps extends Omit<HTMLMotionProps<"nav">, "ref"> {
   items: MenuItem[];
   activeItem?: string;
   onItemClick?: (label: string) => void;
