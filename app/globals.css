@@ -5,6 +5,12 @@
 @theme inline {
   --font-bjork-alpha: Arial, Helvetica, sans-serif;
   --font-bjork-display: Arial, Helvetica, sans-serif;
+  --color-background: var(--bjork-bg);
+  --color-foreground: var(--bjork-text);
+  --color-muted: var(--bjork-surface);
+  --color-muted-foreground: var(--bjork-text-muted);
+  --color-border: var(--bjork-border);
+  --color-card: var(--bjork-surface);
 }
 
 :root,
