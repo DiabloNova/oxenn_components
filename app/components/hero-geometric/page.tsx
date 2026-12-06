@@ -22,8 +22,7 @@ export default function HeroGeometricPage() {
         </header>
         <section aria-label="Hero Geometric live preview" className="relative isolate min-h-[640px] overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm">
           <HeroGeometric
-            headingLevel={2}
-            headingLevel={2}
+  headingLevel={2}
             title1="Design in motion"
             title2="Build with clarity"
             description="A minimal geometric hero backed by an animated gradient shader."
@@ -35,7 +34,6 @@ export default function HeroGeometricPage() {
             <code>{`import HeroGeometric from "@/components/ui/hero-geometric";
 
 <HeroGeometric
-            headingLevel={2}
   title1="Design in motion"
   title2="Build with clarity"
   description="A minimal geometric hero backed by an animated gradient shader."
