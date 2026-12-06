@@ -65,6 +65,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "matchbox-carousel",
+    "href": "/components/matchbox-carousel",
+    "title": "Matchbox Carousel",
+    "icon": "Layers3",
+    "order": 35,
+    "navigation": true
+  },
+  {
     "slug": "topography",
     "href": "/components/topography",
     "title": "Topography",
