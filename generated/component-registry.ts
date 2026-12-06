@@ -73,6 +73,11 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "glass-prism-hero",
+    "href": "/components/glass-prism-hero",
+    "title": "Glass Prism Hero",
+    "icon": "Sparkles",
+    "order": 33,
     "slug": "ink-orbit-hero",
     "href": "/components/ink-orbit-hero",
     "title": "Ink Orbit Hero",
