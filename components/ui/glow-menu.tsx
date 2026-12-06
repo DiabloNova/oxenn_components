@@ -62,7 +62,7 @@ const sharedTransition: Transition = {
 }
 
 const menuFaceClassName =
-  "relative z-10 flex min-h-16 w-full items-center justify-center gap-3 rounded-xl bg-transparent px-3 py-3 text-center font-normal tracking-tight transition-colors sm:min-h-20 sm:gap-4 sm:px-4 sm:py-4 xl:gap-5 xl:px-5"
+  "relative z-10 flex min-h-16 w-full items-center justify-center gap-3 rounded-xl bg-transparent px-3 py-3 text-center font-normal tracking-tight transition-colors sm:min-h-20 sm:gap-4 sm:px-4 sm:py-4 xl:gap-4 xl:px-2 2xl:gap-5 2xl:px-3"
 
 export const MenuBar = React.forwardRef<React.ComponentRef<typeof motion.nav>, MenuBarProps>(
   ({ className, items, activeItem, onItemClick, ...props }, ref) => {
@@ -91,7 +91,7 @@ export const MenuBar = React.forwardRef<React.ComponentRef<typeof motion.nav>, M
           variants={navGlowVariants}
         />
 
-        <ul className="relative z-10 m-0 grid w-full list-none grid-cols-1 items-center gap-1 p-0 min-[480px]:grid-cols-2 lg:grid-cols-4 lg:gap-2">
+        <ul className="relative z-10 m-0 grid w-full list-none grid-cols-1 items-center gap-1 p-0 min-[480px]:grid-cols-2 xl:grid-cols-4 xl:gap-2">
           {items.map((item) => {
             const Icon = item.icon
             const isActive = item.label === activeItem
@@ -106,7 +106,7 @@ export const MenuBar = React.forwardRef<React.ComponentRef<typeof motion.nav>, M
                       onItemClick(item.label)
                     }
                   }}
-                  className="group flex min-h-20 w-full items-center justify-center rounded-2xl px-2 py-3 text-inherit no-underline decoration-transparent outline-none transition-colors focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:min-h-24 sm:px-3 sm:py-4 lg:min-h-28 lg:px-4"
+                  className="group flex min-h-20 w-full items-center justify-center rounded-2xl px-2 py-3 text-inherit no-underline decoration-transparent outline-none transition-colors focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:min-h-24 sm:px-3 sm:py-4 lg:min-h-28 lg:px-3 xl:px-1 2xl:px-2"
                   aria-current={isActive ? "page" : undefined}
                   style={{ textDecoration: "none" }}
                 >
@@ -149,9 +149,9 @@ export const MenuBar = React.forwardRef<React.ComponentRef<typeof motion.nav>, M
                           item.hoverIconColor,
                         )}
                       >
-                        <Icon aria-hidden="true" focusable="false" className="h-7 w-7 sm:h-8 sm:w-8 xl:h-9 xl:w-9" />
+                        <Icon aria-hidden="true" focusable="false" className="h-7 w-7 sm:h-8 sm:w-8 2xl:h-9 2xl:w-9" />
                       </span>
-                      <span className="whitespace-nowrap text-lg sm:text-xl xl:text-[2rem]">
+                      <span className="min-w-0 truncate text-lg sm:text-xl xl:text-2xl 2xl:text-[2rem]">
                         {item.label}
                       </span>
                     </motion.div>
@@ -180,9 +180,9 @@ export const MenuBar = React.forwardRef<React.ComponentRef<typeof motion.nav>, M
                           item.hoverIconColor,
                         )}
                       >
-                        <Icon aria-hidden="true" focusable="false" className="h-7 w-7 sm:h-8 sm:w-8 xl:h-9 xl:w-9" />
+                        <Icon aria-hidden="true" focusable="false" className="h-7 w-7 sm:h-8 sm:w-8 2xl:h-9 2xl:w-9" />
                       </span>
-                      <span className="whitespace-nowrap text-lg sm:text-xl xl:text-[2rem]">
+                      <span className="min-w-0 truncate text-lg sm:text-xl xl:text-2xl 2xl:text-[2rem]">
                         {item.label}
                       </span>
                     </motion.div>

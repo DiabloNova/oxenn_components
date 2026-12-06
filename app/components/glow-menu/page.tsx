@@ -7,7 +7,7 @@ import { MenuBarDemo } from "@/components/ui/glow-menu-demo"
 export default function GlowMenuPage() {
   return (
     <main className="min-h-screen bg-background px-5 py-10 text-foreground sm:px-8 lg:px-12">
-      <div className="mx-auto w-full max-w-6xl">
+      <div className="mx-auto w-full max-w-7xl">
         <header className="flex items-center justify-between gap-4">
           <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
             <ArrowLeft size={16} /> Component lab
