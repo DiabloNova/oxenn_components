@@ -109,6 +109,8 @@ interface GradientPlaneProps {
   color1: string;
   color2: string;
   speed?: number;
+  /** Use 2 when the surrounding page already has a page-level h1. */
+  headingLevel?: 1 | 2;
 }
 
 function GradientPlane({ color1, color2, speed = 1 }: GradientPlaneProps) {
@@ -153,6 +155,8 @@ export interface HeroGeometricProps {
   color1?: string;
   color2?: string;
   speed?: number;
+  /** Use 2 when the surrounding page already has a page-level h1. */
+  headingLevel?: 1 | 2;
 }
 
 export default function HeroGeometric({
@@ -162,8 +166,10 @@ export default function HeroGeometric({
   color1 = "#3B82F6",
   color2 = "#F0F9FF",
   speed = 1,
+  headingLevel = 1,
   className,
 }: HeroGeometricProps) {
+  const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
     <div
       className={cn(
@@ -185,10 +191,10 @@ export default function HeroGeometric({
       {(title1 || title2 || description) && (
         <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-center pb-8 pt-8 md:pb-20 md:pt-20">
           <div className="flex w-full max-w-[1200px] flex-col items-center px-6">
-            <div className="mb-8 flex flex-col items-center gap-2 text-center md:mb-12 md:gap-4">
+            <Heading className="mb-8 flex flex-col items-center gap-2 text-center md:mb-12 md:gap-4">
               {title1 && (
                 <div className="overflow-hidden">
-                  <motion.h1
+                  <motion.div
                     initial={{ y: "100%", opacity: 0 }}
                     animate={{ y: "0%", opacity: 1 }}
                     transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
@@ -197,22 +203,22 @@ export default function HeroGeometric({
                     <span className="font-serif font-light italic text-[#1a1a1a]">
                       {title1}
                     </span>
-                  </motion.h1>
+                  </motion.div>
                 </div>
               )}
               {title2 && (
                 <div className="overflow-hidden">
-                  <motion.h1
+                  <motion.div
                     initial={{ y: "100%", opacity: 0 }}
                     animate={{ y: "0%", opacity: 1 }}
                     transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.35 }}
                     className="text-[12cqi] font-bold leading-[0.9] tracking-tighter text-black md:text-[8cqi] lg:text-[6cqi]"
                   >
                     {title2}
-                  </motion.h1>
+                  </motion.div>
                 </div>
               )}
-            </div>
+            </Heading>
 
             {description && (
               <div className="mb-8 max-w-[480px] text-center">
