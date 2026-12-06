@@ -66,12 +66,12 @@ const sharedTransition: Transition = {
 };
 
 export const MenuBar = React.forwardRef<HTMLElement, MenuBarProps>(
-  ({ className, items, activeItem, onItemClick, ...props }, ref) => {
+  ({ className, items, activeItem, onItemClick, style, "aria-label": ariaLabel, ...props }, ref) => {
     return (
       <MotionConfig reducedMotion="user">
         <motion.nav
           ref={ref}
-          aria-label={props["aria-label"] ?? "Main navigation"}
+          aria-label={ariaLabel ?? "Main navigation"}
           className={cn(
             "relative isolate overflow-hidden rounded-2xl border p-2 shadow-lg backdrop-blur-lg",
             className,
@@ -81,6 +81,7 @@ export const MenuBar = React.forwardRef<HTMLElement, MenuBarProps>(
               "color-mix(in srgb, var(--bjork-surface, #ffffff) 82%, transparent)",
             borderColor: "var(--bjork-border, rgba(128, 128, 128, 0.25))",
             color: "var(--bjork-text, #171717)",
+            ...style,
           }}
           initial="initial"
           whileHover="hover"
@@ -107,13 +108,7 @@ export const MenuBar = React.forwardRef<HTMLElement, MenuBarProps>(
                     type="button"
                     onClick={() => onItemClick?.(item.label)}
                     aria-pressed={isActive}
-                    className="group block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-                    style={{
-                      ["--tw-ring-color" as string]:
-                        "var(--bjork-accent, #ec7d43)",
-                      ["--tw-ring-offset-color" as string]:
-                        "var(--bjork-surface, #ffffff)",
-                    }}
+                    className="group block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bjork-accent,#ec7d43)] focus-visible:ring-offset-2"
                   >
                     <motion.div
                       className="relative block overflow-visible rounded-xl"
