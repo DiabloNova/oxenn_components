@@ -235,6 +235,10 @@ export const GlassPrismHero = React.forwardRef<GlassPrismHeroHandle, GlassPrismH
   const restartRef = React.useRef<() => void>(() => {});
   const [ready, setReady] = React.useState(false);
   const [noGL, setNoGL] = React.useState(false);
+  const [contextVersion, setContextVersion] = React.useState(0);
+  const [actionsVisible, setActionsVisible] = React.useState(false);
+  const scrollHintRef = React.useRef(scrollHint);
+  scrollHintRef.current = scrollHint;
 
   React.useImperativeHandle(ref, () => ({ replay: () => restartRef.current() }), []);
 
@@ -335,11 +339,14 @@ export const GlassPrismHero = React.forwardRef<GlassPrismHeroHandle, GlassPrismH
     };
 
     const setCopy = () => {
-      if (copyRef.current) copyRef.current.style.opacity = isReady ? String(Math.max(0, 1 - SCR * 1.6)) : "";
-      if (hintRef.current && hintLabelRef.current && scrollHint) {
+      const copyOpacity = Math.max(0, 1 - SCR * 1.6);
+      if (copyRef.current) copyRef.current.style.opacity = isReady ? String(copyOpacity) : "";
+      setActionsVisible(isReady && copyOpacity > 0.001);
+      const hint = scrollHintRef.current;
+      if (hintRef.current && hintLabelRef.current && hint) {
         const up = SCR > 0.85;
         hintRef.current.dataset.up = up ? "true" : "false";
-        hintLabelRef.current.textContent = up ? scrollHint.back : scrollHint.rotate;
+        hintLabelRef.current.textContent = up ? hint.back : hint.rotate;
         hintRef.current.style.opacity = isReady ? String(up ? 1 : Math.max(0, 1 - SCR * 5)) : "0";
       }
     };
@@ -387,6 +394,23 @@ export const GlassPrismHero = React.forwardRef<GlassPrismHeroHandle, GlassPrismH
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      alive = false;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      setNoGL(true);
+      setReady(true);
+    };
+    const onContextRestored = () => {
+      setNoGL(false);
+      setReady(false);
+      setActionsVisible(false);
+      setContextVersion((version) => version + 1);
+    };
+    cv.addEventListener("webglcontextlost", onContextLost, false);
+    cv.addEventListener("webglcontextrestored", onContextRestored, false);
+
     const move = (e: PointerEvent) => {
       const r = stage.getBoundingClientRect();
       mouse.x = (e.clientX - r.left) / r.width; mouse.y = (e.clientY - r.top) / r.height; mouse.on = true;
@@ -399,6 +423,10 @@ export const GlassPrismHero = React.forwardRef<GlassPrismHeroHandle, GlassPrismH
     stage.addEventListener("pointerleave", leave);
     window.addEventListener("scroll", onScroll, { passive: true, capture: true });
 
+    const onFontsLoaded = () => {
+      if (alive && W && H) drawText();
+    };
+    document.fonts?.addEventListener("loadingdone", onFontsLoaded);
     const fontReady = document.fonts?.load ? document.fonts.load(`${fontWeight} 100px ${fontFamily}`).catch(() => []) : Promise.resolve([]);
     fontReady.then(() => {
       if (!alive) return;
@@ -413,10 +441,13 @@ export const GlassPrismHero = React.forwardRef<GlassPrismHeroHandle, GlassPrismH
       stage.removeEventListener("pointermove", move);
       stage.removeEventListener("pointerleave", leave);
       window.removeEventListener("scroll", onScroll, { capture: true });
+      document.fonts?.removeEventListener("loadingdone", onFontsLoaded);
+      cv.removeEventListener("webglcontextlost", onContextLost, false);
+      cv.removeEventListener("webglcontextrestored", onContextRestored, false);
       gl.deleteTexture(tex); gl.deleteBuffer(buf); gl.deleteProgram(pr); gl.deleteShader(vs); gl.deleteShader(fsh);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [headline, fontFamily, fontWeight, scrollRotate]);
+  }, [headline, fontFamily, fontWeight, scrollRotate, contextVersion]);
 
   const fade = `transition-[opacity,transform] duration-1000 [transition-timing-function:cubic-bezier(.2,.9,.25,1)] ${ready ? "translate-y-0 opacity-100" : "translate-y-2.5 opacity-0"}`;
 
@@ -428,7 +459,7 @@ export const GlassPrismHero = React.forwardRef<GlassPrismHeroHandle, GlassPrismH
       {...rest}
     >
       <div ref={stageRef} className="sticky top-0 h-[100svh] min-h-[560px] w-full overflow-hidden bg-background text-foreground" style={{ fontFamily }}>
-        <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
+        <canvas ref={canvasRef} aria-hidden="true" hidden={noGL} className="absolute inset-0 h-full w-full" />
 
         <h1
           className={noGL ? "absolute inset-x-0 top-[22vh] m-0 px-5 text-center text-[clamp(40px,8vw,112px)] font-semibold leading-none tracking-[-0.05em]" : "sr-only"}
@@ -449,7 +480,7 @@ export const GlassPrismHero = React.forwardRef<GlassPrismHeroHandle, GlassPrismH
             {description && (
               <p className={`m-0 max-w-[600px] text-[17px] leading-[25px] tracking-[-0.02em] text-muted-foreground ${fade} delay-100`}>{description}</p>
             )}
-            {actions && <div className={`pointer-events-auto mt-[22px] flex flex-wrap justify-center gap-2.5 ${fade} delay-200`}>{actions}</div>}
+            {actions && <div aria-hidden={!actionsVisible} inert={!actionsVisible} className={`pointer-events-auto mt-[22px] flex flex-wrap justify-center gap-2.5 ${fade} delay-200`}>{actions}</div>}
           </div>
         </div>
 

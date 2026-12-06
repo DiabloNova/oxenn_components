@@ -45,6 +45,12 @@ export default function GlassPrismHeroDemo() {
       <section id="work" className="grid min-h-[60vh] place-items-center px-5 text-center text-[15px] tracking-[-0.02em] text-muted-foreground">
         Scroll back up and the light comes back.
       </section>
+      <section id="contact" aria-labelledby="glass-prism-contact-title" className="grid min-h-[45vh] place-items-center px-5 text-center text-muted-foreground">
+        <div>
+          <h2 id="glass-prism-contact-title" className="mb-3 text-xl font-medium text-foreground">Let’s talk</h2>
+          <p>Contact details will be added here soon.</p>
+        </div>
+      </section>
 
       <button
         type="button"
