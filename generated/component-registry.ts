@@ -65,6 +65,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "glass-prism-hero",
+    "href": "/components/glass-prism-hero",
+    "title": "Glass Prism Hero",
+    "icon": "Sparkles",
+    "order": 33,
+    "navigation": true
+  },
+  {
     "slug": "matchbox-carousel",
     "href": "/components/matchbox-carousel",
     "title": "Matchbox Carousel",
