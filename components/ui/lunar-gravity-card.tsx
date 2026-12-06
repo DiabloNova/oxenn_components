@@ -381,6 +381,26 @@ class SceneErrorBoundary extends React.Component<
   }
 }
 
+class SceneAssetErrorBoundary extends React.Component<
+  { children: React.ReactNode; onError: () => void },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error("Lunar Gravity asset failed to load", error);
+    this.props.onError();
+  }
+
+  render() {
+    return this.state.hasError ? null : this.props.children;
+  }
+}
+
 function MobileFriendlyOrbitControls() {
   const controlsRef = useRef<React.ComponentRef<typeof OrbitControls>>(null);
 
@@ -417,6 +437,7 @@ export default function LunarGravityCard({
   description = "Embed highly realistic astrophysics directly into your Next.js project. Zero configuration, fully interactive, and flawlessly smooth."
 }: LunarGravityCardProps) {
   const [ringState, setRingState] = useState<'hidden' | 'animating' | 'visible'>('hidden');
+  const [sceneError, setSceneError] = useState(false);
   const massiveAsteroidsRef = useRef<Float32Array>(new Float32Array(75 * 4));
 
   return (
@@ -437,22 +458,32 @@ export default function LunarGravityCard({
         <div className="absolute inset-0 w-full h-full">
           <SceneErrorBoundary>
           <Canvas shadows camera={{ position: [0, 4, 10], fov: 45 }} dpr={[1, 2]}>
-            <ambientLight intensity={0.02} />
-            <directionalLight position={[8, 5, 5]} intensity={1.5} color="#ffffff" castShadow shadow-mapSize={[2048, 2048]} />
-            <directionalLight position={[-5, -3, -5]} intensity={0.15} color="#4a90e2" />
+            <SceneAssetErrorBoundary onError={() => setSceneError(true)}>
+              <ambientLight intensity={0.02} />
+              <directionalLight position={[8, 5, 5]} intensity={1.5} color="#ffffff" castShadow shadow-mapSize={[2048, 2048]} />
+              <directionalLight position={[-5, -3, -5]} intensity={0.15} color="#4a90e2" />
 
-            <MobileFriendlyOrbitControls />
+              <MobileFriendlyOrbitControls />
 
-            <group rotation={[Math.PI / 8, 0, 0]}>
-              <Suspense fallback={null}>
-                <RealisticMoon onClick={() => { if(ringState === 'hidden') setRingState('animating') }} />
-                <ParticleRing ringState={ringState} massiveAsteroidsRef={massiveAsteroidsRef} />
-                <AsteroidBelt ringState={ringState} massiveAsteroidsRef={massiveAsteroidsRef} />
-                <Environment preset="city" />
-              </Suspense>
-            </group>
+              <group rotation={[Math.PI / 8, 0, 0]}>
+                <Suspense fallback={null}>
+                  <RealisticMoon onClick={() => { if(ringState === 'hidden') setRingState('animating') }} />
+                  <ParticleRing ringState={ringState} massiveAsteroidsRef={massiveAsteroidsRef} />
+                  <AsteroidBelt ringState={ringState} massiveAsteroidsRef={massiveAsteroidsRef} />
+                  <Environment preset="city" />
+                </Suspense>
+              </group>
+            </SceneAssetErrorBoundary>
           </Canvas>
           </SceneErrorBoundary>
+          {sceneError && (
+            <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-black/90 p-6 text-center text-zinc-300" role="alert" aria-live="assertive">
+              <p className="text-sm">The 3D assets could not be loaded.</p>
+              <button type="button" className="rounded-full border border-white/20 px-4 py-2 text-sm transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => window.location.reload()}>
+                Retry 3D scene
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
