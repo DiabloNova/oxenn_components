@@ -81,6 +81,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "glow-menu",
+    "href": "/components/glow-menu",
+    "title": "Glow Menu",
+    "icon": "Sparkles",
+    "order": 36,
+    "navigation": true
+  },
+  {
     "slug": "topography",
     "href": "/components/topography",
     "title": "Topography",
@@ -198,6 +206,14 @@ export const componentRegistry = [
     "title": "Interactive Workflow Blueprint",
     "icon": "Workflow",
     "order": 110,
+    "navigation": true
+  },
+  {
+    "slug": "wave-mesh",
+    "href": "/components/wave-mesh",
+    "title": "Wave Mesh",
+    "icon": "Waves",
+    "order": 120,
     "navigation": true
   },
   {
