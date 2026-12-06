@@ -460,7 +460,7 @@ export default function LunarGravityCard({
       <div className="relative md:absolute md:right-0 md:top-0 w-full h-[450px] md:h-full md:w-[65%] pointer-events-auto z-0 flex items-center justify-center">
         <div className="absolute inset-0 w-full h-full">
           <SceneErrorBoundary>
-          <Canvas shadows camera={{ position: [0, 4, 10], fov: 45 }} dpr={[1, 2]}>
+          <Canvas shadows camera={{ position: [0, 4, 10], fov: 45 }} dpr={[1, 2]} style={{ WebkitTapHighlightColor: "transparent", outline: "none", userSelect: "none" }}>
             <SceneAssetErrorBoundary onError={() => setSceneError(true)}>
               <ambientLight intensity={0.02} />
               <directionalLight position={[8, 5, 5]} intensity={1.5} color="#ffffff" castShadow shadow-mapSize={[2048, 2048]} />
