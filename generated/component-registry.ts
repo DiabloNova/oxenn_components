@@ -65,11 +65,11 @@ export const componentRegistry = [
     "navigation": true
   },
   {
-    "slug": "ink-orbit-hero",
-    "href": "/components/ink-orbit-hero",
-    "title": "Ink Orbit Hero",
-    "icon": "Sparkles",
-    "order": 34,
+    "slug": "matchbox-carousel",
+    "href": "/components/matchbox-carousel",
+    "title": "Matchbox Carousel",
+    "icon": "Layers3",
+    "order": 35,
     "navigation": true
   },
   {
