@@ -65,6 +65,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "glow-menu",
+    "href": "/components/glow-menu",
+    "title": "Glow Menu",
+    "icon": "Sparkles",
+    "order": 35,
+    "navigation": true
+  },
+  {
     "slug": "matchbox-carousel",
     "href": "/components/matchbox-carousel",
     "title": "Matchbox Carousel",
