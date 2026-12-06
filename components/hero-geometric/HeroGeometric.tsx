@@ -2,16 +2,10 @@
 
 /* eslint-disable react/no-unknown-property */
 import { useMemo, useRef } from "react";
-import { Canvas, useFrame, type ThreeElements } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-
-declare module "react" {
-  namespace JSX {
-    interface IntrinsicElements extends ThreeElements {}
-  }
-}
 
 const vertexShader = `
 varying vec2 vUv;
