@@ -44,6 +44,7 @@ CI verifies that the committed registry matches the current route folders and me
 - **Floating bottom navigation:** `/components/floating-bottom-nav` — floating glass dock with active-item expansion, hover feedback, and a quick-create task dialog.
 - **Gradient Waves:** `/components/gradient-waves` — the official React Bits GradientWaves JS/CSS source with WebGL2 rendering, pointer-driven lighting/parallax, and click-triggered swells.
 - **Aurora:** `/components/aurora` — the official React Bits Aurora JS/CSS WebGL aurora with layered color ramps, pointer response, intro reveal, and light-mode rendering.
+- **Side Rays:** `/components/side-rays` — the official React Bits SideRays JS/CSS WebGL2 background with corner-origin light shafts, cursor tracking, and light-mode rendering.
 - **Micro Slats:** `/components/micro-slats` — a WebGL2 slat ocean with four wave presets, an OGL fluid solver, pointer splashes, and reduced-motion-aware rendering.
 - **Gradient Blinds:** `/components/gradient-blinds` — the official React Bits GradientBlinds JS/CSS source with WebGL2 satin slats, pointer spotlight, sway, and click-triggered ripples.
 - **Topography:** `/components/topography` — the official React Bits Topography JS/CSS source with WebGL2 terrain contours, pointer-responsive sculpting, glow, and click-triggered pulses.
