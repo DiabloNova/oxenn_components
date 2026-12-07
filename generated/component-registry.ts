@@ -25,6 +25,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "side-rays",
+    "href": "/components/side-rays",
+    "title": "Side Rays",
+    "icon": "Waves",
+    "order": 23,
+    "navigation": true
+  },
+  {
     "slug": "gradient-blinds",
     "href": "/components/gradient-blinds",
     "title": "Gradient Blinds",
