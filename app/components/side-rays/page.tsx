@@ -21,6 +21,7 @@ export default function SideRaysPage() {
           tilt={-9}
           falloff={1}
           lightMode
+          style={{ width: "100%", height: "100%" }}
         />
       </div>
 
