@@ -412,3 +412,15 @@ export default function LanyardExample() {
 ```
 
 The showcase uses the supplied portrait on the front and an Oxenn mark on the reverse. Both card images are local assets in `public/`; a strap texture is optional.
+
+## Side Rays
+
+The component source is taken verbatim from the official [React Bits SideRays JS/CSS registry item](https://reactbits.dev/r/SideRays-JS-CSS.json). Its reusable JavaScript implementation and plain CSS live in `components/side-rays/`, and the interactive showcase is available at `/components/side-rays`.
+
+The upstream registry item declares no additional runtime or registry dependencies. The showcase uses the requested charcoal/sky-blue palette, top-right origin, pointer tracking, and light rendering mode.
+
+Install the original registry item in a compatible shadcn project with:
+
+```bash
+pnpm dlx shadcn@latest add @react-bits/SideRays-JS-CSS
+```
