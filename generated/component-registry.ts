@@ -73,6 +73,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "horizon-glow-hero",
+    "href": "/components/horizon-glow-hero",
+    "title": "Horizon Glow Hero",
+    "icon": "Sparkles",
+    "order": 33,
+    "navigation": true
+  },
+  {
     "slug": "ink-orbit-hero",
     "href": "/components/ink-orbit-hero",
     "title": "Ink Orbit Hero",
