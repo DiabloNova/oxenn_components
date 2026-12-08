@@ -60,6 +60,38 @@ CI verifies that the committed registry matches the current route folders and me
 Open the hamburger menu on the home page to navigate to all component showcases.
 
 
+
+## Horizon Glow Hero
+
+A scroll-driven planetary horizon hero with a softly expanding halo, a colour rim that reveals from left to right, animated falling light streaks, and a headline that resolves from blur. The showcase is available at `/components/horizon-glow-hero`; the reusable component lives in `components/ui/horizon-glow-hero.tsx` and is included in the home-page component menu.
+
+The component uses Motion for React and Tailwind utility classes. Install Motion in a compatible consumer project with:
+
+```bash
+npm install motion
+```
+
+It respects `prefers-reduced-motion`. The default rim uses shadcn-style chart tokens when available and includes local fallback colours, so the component does not require adding chart tokens to the host app's global stylesheet.
+
+```tsx
+import HorizonGlowHero from "@/components/ui/horizon-glow-hero";
+
+export default function LandingPage() {
+  return (
+    <HorizonGlowHero
+      eyebrow="Your tools, docs and conversations"
+      title="Finally in sync"
+      className="h-svh"
+    >
+      <div className="flex gap-3">
+        <a href="/start">Get started</a>
+        <a href="/learn">Learn more</a>
+      </div>
+    </HorizonGlowHero>
+  );
+}
+```
+
 ## C Chart 23
 
 The ReUI C Chart 23 example is adapted to this repository's component portability contract. Its reusable implementation lives in `components/c-chart-23/Chart23.tsx` and uses Recharts directly, with local card and tooltip styling rather than requiring shadcn `Card` or `ChartContainer` primitives.
