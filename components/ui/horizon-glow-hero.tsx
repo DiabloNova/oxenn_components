@@ -231,9 +231,11 @@ export function HorizonGlowHero({
     <section
       ref={sectionRef}
       aria-label="Hero"
-      className={["relative h-[250vh] w-full bg-background", className]
-        .filter(Boolean)
-        .join(" ")}
+      className={
+        className
+          ? ["relative w-full bg-background", className].join(" ")
+          : "relative h-[250vh] w-full bg-background"
+      }
     >
       <div
         className="sticky top-0 h-svh min-h-[40rem] w-full overflow-hidden"
