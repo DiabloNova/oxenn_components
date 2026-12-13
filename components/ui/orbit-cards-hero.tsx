@@ -152,7 +152,9 @@ const CSS = `
 `;
 
 const CHAT = '<svg viewBox="0 0 12 12"><path d="M6 1.3C3.2 1.3 1.2 3.1 1.2 5.4c0 1.2.6 2.3 1.6 3l-.4 2 2.1-1.1c.5.1 1 .2 1.5.2 2.8 0 4.8-1.8 4.8-4.1S8.8 1.3 6 1.3z" fill="#fff"/></svg>';
-type Panel = [number, number, number, number, string, any?];
+type CardContent = [string, string, string, string?];
+type TileImage = "m" | "n" | "h";
+type Panel = [number, number, number, number, string, (CardContent | TileImage)?];
 // [angle, arc, y, height, kind, extra]
 const P: Panel[] = [[-18.1,33.5,-34.3,84.2,'card',['ic-g','Focus','Deep work, bigger results.','h']],
   [-4.9,29.2,102,74.5,'card',['ic-p','Ideas','Capture everything.']],
@@ -162,10 +164,10 @@ const P: Panel[] = [[-18.1,33.5,-34.3,84.2,'card',['ic-g','Focus','Deep work, bi
   [-127.3,16,72.5,78,'glass'],[115.5,25,120,70,'card',['ic-k','Goals','Track progress.']],[150,22,-30,92,'card',['ic-t','Calm','Breathe, reset.']],
   [178,26,70,84,'tile','m'],[-150,22,-25,100,'glass'],[-175,18,150,50,'glass']];
 
-function inner(k: string, x: any, W: string, H: number) {
-  if (k === 'card') { const hz = x[3] ? 'background:linear-gradient(90deg,rgba(251,251,250,.96) 38%,rgba(251,251,250,.3)),url(' + IMG.h + ') center/cover;' : '';
-    return '<div class="pn glass" style="width:' + W + 'px;height:' + H + 'px;' + hz + '"><div class="ct"><i class="' + x[0] + '">' + CHAT + '</i><b style="top:' + (H / 2 - 21) + 'px">' + x[1] + '</b><small style="top:' + (H / 2 + 4) + 'px">' + x[2] + '</small></div></div>'; }
-  if (k === 'tile') return '<div class="pn tile" style="width:' + W + 'px;height:' + H + 'px;background-image:url(' + (IMG as any)[x] + ');background-position:' + (x === 'n' ? '70% 100%' : '50% 40%') + '"></div>';
+function inner(k: string, x: CardContent | TileImage | undefined, W: string, H: number) {
+  if (k === 'card') { const card = x as CardContent; const hz = card[3] ? 'background:linear-gradient(90deg,rgba(251,251,250,.96) 38%,rgba(251,251,250,.3)),url(' + IMG.h + ') center/cover;' : '';
+    return '<div class="pn glass" style="width:' + W + 'px;height:' + H + 'px;' + hz + '"><div class="ct"><i class="' + card[0] + '">' + CHAT + '</i><b style="top:' + (H / 2 - 21) + 'px">' + card[1] + '</b><small style="top:' + (H / 2 + 4) + 'px">' + card[2] + '</small></div></div>'; }
+  if (k === 'tile') return '<div class="pn tile" style="width:' + W + 'px;height:' + H + 'px;background-image:url(' + IMG[x as TileImage] + ');background-position:' + ((x as TileImage) === 'n' ? '70% 100%' : '50% 40%') + '"></div>';
   return '<div class="pn ' + k + '" style="width:' + W + 'px;height:' + H + 'px"></div>';
 }
 
