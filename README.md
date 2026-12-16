@@ -414,6 +414,25 @@ export default function LanyardExample() {
 
 The showcase uses the supplied portrait on the front and an Oxenn mark on the reverse. Both card images are local assets in `public/`; a strap texture is optional.
 
+## Hero Geometric
+
+`HeroGeometric` provides an animated, dithered geometric gradient with a subtle noise field and motion-ready hero typography. It uses the existing `three`, `framer-motion`, and `@react-three/fiber` dependencies.
+
+```tsx
+import HeroGeometric from "@/components/ui/hero-geometric";
+
+<HeroGeometric
+  title1="Design in motion"
+  title2="Build with clarity"
+  description="A minimal geometric hero backed by an animated gradient shader."
+  speed={1}
+  color1="#3B82F6"
+  color2="#F0F9FF"
+/>
+```
+
+When embedding the component below a page-level heading, set `headingLevel={2}` so the animated title remains one semantic heading without introducing a second `h1`.
+
 ## Side Rays
 
 The component source is taken verbatim from the official [React Bits SideRays JS/CSS registry item](https://reactbits.dev/r/SideRays-JS-CSS.json). Its reusable JavaScript implementation and plain CSS live in `components/side-rays/`, and the interactive showcase is available at `/components/side-rays`.
