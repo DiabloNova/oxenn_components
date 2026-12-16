@@ -30,6 +30,11 @@ export const componentRegistry = [
     "title": "Hero Geometric",
     "icon": "Waves",
     "order": 24,
+    "slug": "side-rays",
+    "href": "/components/side-rays",
+    "title": "Side Rays",
+    "icon": "Waves",
+    "order": 23,
     "navigation": true
   },
   {
@@ -57,6 +62,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "lunar-gravity-card",
+    "href": "/components/lunar-gravity-card",
+    "title": "Lunar Gravity Card",
+    "icon": "Blocks",
+    "order": 30,
+    "navigation": true
+  },
+  {
     "slug": "metallic-paint",
     "href": "/components/metallic-paint",
     "title": "Metallic Paint",
@@ -70,6 +83,14 @@ export const componentRegistry = [
     "title": "Micro Slats",
     "icon": "Waves",
     "order": 32,
+    "navigation": true
+  },
+  {
+    "slug": "ink-orbit-hero",
+    "href": "/components/ink-orbit-hero",
+    "title": "Ink Orbit Hero",
+    "icon": "Sparkles",
+    "order": 34,
     "navigation": true
   },
   {
