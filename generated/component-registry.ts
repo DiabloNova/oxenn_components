@@ -33,6 +33,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "scroll-gradient-reveal",
+    "href": "/components/scroll-gradient-reveal",
+    "title": "Scroll Gradient Reveal",
+    "icon": "Waves",
+    "order": 26,
+    "navigation": true
+  },
+  {
     "slug": "warp-carousel",
     "href": "/components/warp-carousel",
     "title": "Warp Carousel",
