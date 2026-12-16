@@ -44,6 +44,7 @@ CI verifies that the committed registry matches the current route folders and me
 - **Floating bottom navigation:** `/components/floating-bottom-nav` — floating glass dock with active-item expansion, hover feedback, and a quick-create task dialog.
 - **Gradient Waves:** `/components/gradient-waves` — the official React Bits GradientWaves JS/CSS source with WebGL2 rendering, pointer-driven lighting/parallax, and click-triggered swells.
 - **Aurora:** `/components/aurora` — the official React Bits Aurora JS/CSS WebGL aurora with layered color ramps, pointer response, intro reveal, and light-mode rendering.
+- **Side Rays:** `/components/side-rays` — the official React Bits SideRays JS/CSS WebGL2 background with corner-origin light shafts, cursor tracking, and light-mode rendering.
 - **Micro Slats:** `/components/micro-slats` — a WebGL2 slat ocean with four wave presets, an OGL fluid solver, pointer splashes, and reduced-motion-aware rendering.
 - **Gradient Blinds:** `/components/gradient-blinds` — the official React Bits GradientBlinds JS/CSS source with WebGL2 satin slats, pointer spotlight, sway, and click-triggered ripples.
 - **Topography:** `/components/topography` — the official React Bits Topography JS/CSS source with WebGL2 terrain contours, pointer-responsive sculpting, glow, and click-triggered pulses.
@@ -412,3 +413,15 @@ export default function LanyardExample() {
 ```
 
 The showcase uses the supplied portrait on the front and an Oxenn mark on the reverse. Both card images are local assets in `public/`; a strap texture is optional.
+
+## Side Rays
+
+The component source is taken verbatim from the official [React Bits SideRays JS/CSS registry item](https://reactbits.dev/r/SideRays-JS-CSS.json). Its reusable JavaScript implementation and plain CSS live in `components/side-rays/`, and the interactive showcase is available at `/components/side-rays`.
+
+The upstream registry item declares no additional runtime or registry dependencies. The showcase uses the requested charcoal/sky-blue palette, top-right origin, pointer tracking, and light rendering mode.
+
+Install the original registry item in a compatible shadcn project with:
+
+```bash
+pnpm dlx shadcn@latest add @react-bits/SideRays-JS-CSS
+```
