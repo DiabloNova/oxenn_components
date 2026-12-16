@@ -508,7 +508,8 @@ void main() {
   // RIPPLE — a ring spreading from the middle of the face. One per  
   // keystroke, and a stronger one when work finishes.  
   float reach = distance(aPos, vec3(0.0, CHIN + 0.5, 0.35));  
-  float ring = exp(-pow((reach - uRipple.x * 1.7) * 8.0, 2.0)) * exp(-uRipple.x * 2.2) * uRipple.y;  
+  float ringDistance = (reach - uRipple.x * 1.7) * 8.0;
+  float ring = exp(-(ringDistance * ringDistance)) * exp(-uRipple.x * 2.2) * uRipple.y;  
   glow += ring * 0.8;  
   lift += ring * 0.05;  
   
@@ -539,7 +540,7 @@ void main() {
   // out to 1.0); if the proportions there change, change it here too.  
   float belowChin = CHIN - aPos.y;  
   float pageHalf = max(  
-    0.4 * smoothstep(0.1, -0.05, belowChin),  
+    0.4 * (1.0 - smoothstep(-0.05, 0.1, belowChin)),  
     clamp(0.16 + (belowChin - 0.1) * 1.9, 0.2, 1.0)  
   );  
   // 0 at the left margin, 1 at the right; each line stops at its own length.  
@@ -555,7 +556,8 @@ void main() {
   // before it clears and the beam starts again.  
   float pass = min(fract(uTime * 0.28) / 0.6, 1.0);  
   float beamY = 1.15 - pass * 2.4;  
-  float beam = exp(-pow((aPos.y - beamY) * 14.0, 2.0));  
+  float beamDistance = (aPos.y - beamY) * 14.0;
+  float beam = exp(-(beamDistance * beamDistance));  
   // The body faces the viewer flatter than the head and sits in the dim  
   // hem, so its lines are written brighter to read as strongly as the head's.  
   // Kept low on purpose: the lines are a texture on the figure, not a sign.  
@@ -566,7 +568,8 @@ void main() {
   float cell = aPos.x * 8.0 + 0.5;  
   float level = -1.0 + (0.45 + 0.55 * (0.5 + 0.5 * sin(uTime * 1.6 + hash(floor(cell)) * 6.283))) * 2.0;  
   float inColumn = step(0.18, fract(cell));  
-  float cap = exp(-pow((aPos.y - level) * 18.0, 2.0));  
+  float capDistance = (aPos.y - level) * 18.0;
+  float cap = exp(-(capDistance * capDistance));  
   glow += uBars * front * inColumn * (step(aPos.y, level) * 0.4 + cap * 0.9);  
   
   // VOICE — sound enters at both sides of the head: a bright point where  
@@ -717,7 +720,7 @@ void main() {
     float run = fract(aSeed.x - uTime * cometSpeed);  
     float tail = pow(run, 2.5);  
     // The comet thins toward its tail, and its head is rounded off, not cut.  
-    float width = ringHalf * mix(1.0, (0.25 + 1.5 * tail) * sqrt(smoothstep(1.0, 0.965, run)), isComet);  
+    float width = ringHalf * mix(1.0, (0.25 + 1.5 * tail) * sqrt(1.0 - smoothstep(0.965, 1.0, run)), isComet);  
     float radius = ringR + uHalo * across * width;  
     home = ringC  
       + radius * (cos(angle) * ringU + sin(angle) * ringV)  
@@ -729,7 +732,7 @@ void main() {
     // The disc is a translucent plate: dimmer, brightest at its inner edge,  
     // cut by a few dark grooves.  
     float groove = smoothstep(-0.2, 0.3, sin(across * 11.0 + 1.0));  
-    float disc = (0.05 + 0.17 * groove) * (1.0 - 0.45 * aSeed.y) * smoothstep(1.0, 0.8, abs(across));  
+    float disc = (0.05 + 0.17 * groove) * (1.0 - 0.45 * aSeed.y) * (1.0 - smoothstep(0.8, 1.0, abs(across)));  
     float comet = body * (0.04 + 1.5 * tail);  
     float crown = body * (0.8 + 0.15 * sin(uTime * 1.6));  
     trail = uHalo * mix(mix(mix(band, disc, isDisc), comet, isComet), crown, isCrown);  
@@ -738,7 +741,7 @@ void main() {
     // behind it and inside its outline is not drawn. Away from the head the  
     // far side is only dimmed, which is what gives the ring depth.  
     vec2 inHead = vec2(home.x / 0.48, (home.y - CHIN - 0.52) / 0.56);  
-    float hidden = smoothstep(0.02, -0.06, home.z) * smoothstep(1.0, 0.86, dot(inHead, inHead));  
+    float hidden = (1.0 - smoothstep(-0.06, 0.02, home.z)) * (1.0 - smoothstep(0.86, 1.0, dot(inHead, inHead)));  
     trail *= (1.0 - hidden) * mix(0.55, 1.0, smoothstep(-0.3, 0.2, home.z));  
   }  
   
@@ -989,13 +992,13 @@ void main() {
   float hugDense = clamp(hugPer / uPx / 2400.0, 0.3, 1.8) * uHugGain;  
   float hugLight = (0.3 + 0.18 * uHugFlow.x * sin(hugFar * 16.0 - uHugFlow.y * 2.2)) * mix(1.0, 0.3 * (1.0 - hugDeep), hugSoft) * hugDense;  
   // Where the flow wraps round it fades out and in; held still there is no seam.  
-  hugLight *= mix(1.0, smoothstep(0.0, 0.05, hugTo) * smoothstep(1.0, 0.95, hugTo), uHugFlow.x);  
+  hugLight *= mix(1.0, smoothstep(0.0, 0.05, hugTo) * (1.0 - smoothstep(0.95, 1.0, hugTo)), uHugFlow.x);  
   hugLight = mix(0.5, hugLight, smoothstep(0.5, 1.0, hugGo));  
   hugLight = mix(hugLight, mix(0.5, 0.16 * (1.0 - scanWake), step(0.001, scanWake)), scanW);  
   // Under the body the top edge is almost out: there the body runs on into  
   // the box, and a bright line across it would cut it off.  
   float hugUnder = (1.0 - hugUpright) * step(0.0, hugQ.y)  
-    * smoothstep(BUST_HALF + FILLET_X + 0.1, BUST_HALF - 0.1, abs(hugP.x)) * (1.0 - scanW);  
+    * (1.0 - smoothstep(BUST_HALF - 0.1, BUST_HALF + FILLET_X + 0.1, abs(hugP.x))) * (1.0 - scanW);  
   hugLight *= 1.0 - 0.85 * hugUnder;  
   light = mix(light, hugLight, hugW);  
   
@@ -1028,7 +1031,7 @@ varying vec3 vColor;
   
 void main() {  
   float d = length(gl_PointCoord - 0.5);  
-  float a = smoothstep(0.5, 0.25, d) * vAlpha;  
+  float a = (1.0 - smoothstep(0.25, 0.5, d)) * vAlpha;  
   // Premultiplied: white, or the hand's warm tint.  
   gl_FragColor = vec4(vColor * a, a);  
 }  
@@ -1252,12 +1255,16 @@ function createFigure(canvas: HTMLCanvasElement, { reduced, pointer, level, rig,
   // pile grains on top of each other.  
   const surface = window.innerWidth < 640 ? 30000 : 70000;  
   const eyes = 2400;  
-  const rings = 18000;  
+  // The public component has no halo state; keep the shader path available
+  // for future variants without allocating particles that cannot render.
+  const rings = 0;  
   // Per arm: the tube, then the hand. The hand needs enough grains to draw a  
   // line clean across a page.  
   const tube = 3600;  
   const handGrains = 5000;  
-  const limbs = 2 * (tube + handGrains);  
+  // ParticleAgent exposes neither a rig prop nor arm controls, so these
+  // feature particles are not visible through its public API.
+  const limbs = 0;  
   const count = surface + eyes + rings + limbs;  
   const limbStart = surface + eyes + rings;  
   
@@ -1544,7 +1551,10 @@ function createFigure(canvas: HTMLCanvasElement, { reduced, pointer, level, rig,
       if (!reduced) return;  
       // No loop to ease through: jump to the state's still frame.  
       patternNames.forEach((name, i) => (weights[i] = next === name ? 1 : 0));  
-      const pose = POSE[next] ?? REST;  
+      const pose = POSE[next] ?? REST;
+      // Review is a completed page: place its beam below the bust so the
+      // reduced-motion still frame includes the written lines.
+      if (next === "review") time = 2.2;
       headYaw = pose.yaw;  
       headPitch = pose.pitch;  
       headRoll = pose.roll;  
