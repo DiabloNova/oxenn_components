@@ -57,6 +57,7 @@ CI verifies that the committed registry matches the current route folders and me
 - **Lanyard:** `/components/lanyard` — a physics-driven 3D ID badge with a woven strap, drag-and-release interaction, and tap-to-flip card faces.
 - **Finance Bento:** `/components/finance-bento` — responsive personal-finance dashboard with net-worth history, asset allocation, portfolio KPIs, cash flow, crypto sparklines, weekly stock volume, payments, and savings goals.
 - **Marketing Feature Bento:** `/components/marketing-feature-bento` — responsive six-column marketing grid with animated trace waterfalls, replay scrubber, alert stack, cost histogram, code snippet, keyboard shortcuts, and redaction illustration.
+- **Particle Agent:** `/components/particle-agent` — a faceless WebGL particle figure with listening, thinking, reading, speaking, and other agent states.
 
 Open the hamburger menu on the home page to navigate to all component showcases.
 
