@@ -1264,7 +1264,7 @@ function createFigure(canvas: HTMLCanvasElement, { reduced, pointer, level, rig,
   const handGrains = 5000;  
   // ParticleAgent exposes neither a rig prop nor arm controls, so these
   // feature particles are not visible through its public API.
-  const limbs = 0;  
+  const limbs = rig ? 2 * (tube + handGrains) : 0;  
   const count = surface + eyes + rings + limbs;  
   const limbStart = surface + eyes + rings;  
   
