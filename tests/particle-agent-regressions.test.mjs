@@ -38,7 +38,7 @@ test("reduced-motion Review renders a fully scanned representative still frame",
 
 test("public component does not allocate particles for unavailable halo and rig features", () => {
   assert.match(component, /const rings = 0;/);
-  assert.match(component, /const limbs = 0;/);
+  assert.match(component, /const limbs = rig \? 2 \* \(tube \+ handGrains\) : 0;/);
 });
 
 test("state radio group uses roving tab focus and arrow-key navigation", () => {
