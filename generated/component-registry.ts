@@ -153,6 +153,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "signal-matrix-board",
+    "href": "/components/signal-matrix-board",
+    "title": "Signal Matrix Board",
+    "icon": "Radio",
+    "order": 52,
+    "navigation": true
+  },
+  {
     "slug": "gooey-nav",
     "href": "/components/gooey-nav",
     "title": "Gooey Nav",

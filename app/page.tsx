@@ -20,6 +20,7 @@ import {
   Mountain,
   MoveUpRight,
   Radar,
+  Radio,
   Sparkles,
   Waves,
   X,
@@ -39,6 +40,7 @@ const navigationIcons = {
   IdCard,
   Mountain,
   Radar,
+  Radio,
   Sparkles,
   Waves,
 } as const;

@@ -57,9 +57,30 @@ CI verifies that the committed registry matches the current route folders and me
 - **Lanyard:** `/components/lanyard` — a physics-driven 3D ID badge with a woven strap, drag-and-release interaction, and tap-to-flip card faces.
 - **Finance Bento:** `/components/finance-bento` — responsive personal-finance dashboard with net-worth history, asset allocation, portfolio KPIs, cash flow, crypto sparklines, weekly stock volume, payments, and savings goals.
 - **Marketing Feature Bento:** `/components/marketing-feature-bento` — responsive six-column marketing grid with animated trace waterfalls, replay scrubber, alert stack, cost histogram, code snippet, keyboard shortcuts, and redaction illustration.
+- **Signal Matrix Board:** `/components/signal-matrix-board` — animated health-signal dashboard with dot-matrix readings, overview/blood-panel/recovery views, layered gradients, grain, video-backed cards, and reduced-motion support.
 
 Open the hamburger menu on the home page to navigate to all component showcases.
 
+
+## Signal Matrix Board
+
+The reusable implementation is maintained at `components/ui/signal-matrix-board.tsx` and the interactive showcase is available at `/components/signal-matrix-board`. The component preserves its three views, animated dot-matrix readings, gradient/grain treatments, embedded video beds, responsive card layouts, and reduced-motion behavior.
+
+The component uses Tailwind CSS utility classes and the existing `framer-motion` and `lucide-react` dependencies. Its font families are loaded by this showcase app from `app/globals.css` (Figtree 400/500/600, Hanken Grotesk 400/500/600, and Instrument Serif regular/italic). When copying the component into another app, load those font families and weights from that app's root stylesheet; the reusable component deliberately does not import global CSS from the `components/` tree.
+
+The optional callbacks and booking link are injected by the consuming application:
+
+```tsx
+import SignalMatrixBoard from "@/components/ui/signal-matrix-board";
+
+<SignalMatrixBoard
+  onAddReading={() => openReadingForm()}
+  onLiveSync={() => startWearableSync()}
+  bookingHref="/appointments/follow-up"
+/>
+```
+
+All props are optional. Without callbacks, the demo action buttons remain disabled; without `bookingHref`, the follow-up action has no destination.
 
 ## C Chart 23
 
