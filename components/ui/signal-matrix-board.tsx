@@ -174,7 +174,8 @@ function DotNumber({
             )}  
           </span>  
         );  
-      })}      </span>  
+      })}  
+    </span>  
   );  
 }  
   
@@ -356,7 +357,8 @@ function RangeRow({
   value,  
   unit,  
   at,  
-  from,    to,  
+  from,  
+  to,  
   note,  
   shown,  
   reduce,  
@@ -538,7 +540,8 @@ const RISK = [
 const ORBITS = [  
   { rx: 157, ry: 42, rot: -25, o: 0.66 },  
   { rx: 138, ry: 60, rot: -17, o: 0.5 },  
-  { rx: 116, ry: 77, rot: -7, o: 0.38 },    { rx: 94, ry: 92, rot: 8, o: 0.28 },  
+  { rx: 116, ry: 77, rot: -7, o: 0.38 },  
+  { rx: 94, ry: 92, rot: 8, o: 0.28 },  
   { rx: 72, ry: 104, rot: 22, o: 0.2 },  
 ];  
   
@@ -720,7 +723,8 @@ export function SignalMatrixBoard({ onAddReading, onLiveSync, bookingHref }: { o
                         <DotNumber  
                           value={s.value}  
                           size="sm"  
-                          shown={shown}                            reduce={reduce}  
+                          shown={shown}  
+                          reduce={reduce}  
                           delay={0.3 + i * 0.05}  
                         />  
                         <span className="font-[Figtree,Arial,sans-serif] text-[12px]" style={{ color: MUTED }}>  
@@ -902,7 +906,8 @@ export function SignalMatrixBoard({ onAddReading, onLiveSync, bookingHref }: { o
                     <div className="font-[Hanken_Grotesk,Arial,sans-serif] text-[17px] font-medium leading-[1.2]">  
                       Upload  
                       <br />a lab report  
-                    </div>                      <span  
+                    </div>  
+                    <span  
                       aria-hidden  
                       className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white"  
                       style={{ color: SOFT }}  
@@ -1084,7 +1089,8 @@ export function SignalMatrixBoard({ onAddReading, onLiveSync, bookingHref }: { o
                     </g>  
                     {[  
                       { cx: 40, cy: 109, r: 7, f: ACID, d: 1.3 },  
-                      { cx: 263, cy: 112, r: 5, f: "#fff", d: 1.38 },                        { cx: 378, cy: 113, r: 6, f: "#fff", d: 1.46 },  
+                      { cx: 263, cy: 112, r: 5, f: "#fff", d: 1.38 },  
+                      { cx: 378, cy: 113, r: 6, f: "#fff", d: 1.46 },  
                       { cx: 490, cy: 114.4, r: 6, f: "#fff", d: 1.54 },  
                     ].map((p, i) => (  
                       <motion.circle  
@@ -1266,7 +1272,8 @@ export function SignalMatrixBoard({ onAddReading, onLiveSync, bookingHref }: { o
                 <div className="mt-auto">  
                   <div className="flex items-end gap-3">  
                     <DotNumber  
-                      value="0.6"                        size="lg"  
+                      value="0.6"  
+                      size="lg"  
                       color="#fff"  
                       shown={shown}  
                       reduce={reduce}  
@@ -1448,7 +1455,8 @@ export function SignalMatrixBoard({ onAddReading, onLiveSync, bookingHref }: { o
                     initial={reduce ? false : { opacity: 0, scale: 0.9 }}  
                     animate={shown ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}  
                     transition={{ duration: 0.7, ease, delay: reduce ? 0 : 0.5 }}  
-                  >                      <span  
+                  >  
+                    <span  
                       className="grid h-[70px] w-[70px] place-items-center rounded-full font-[Hanken_Grotesk,Arial,sans-serif] text-[15px] font-medium"  
                       style={{ background: "rgba(30,34,40,0.62)", color: "#fff" }}  
                     >  
