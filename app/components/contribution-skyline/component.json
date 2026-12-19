@@ -2,5 +2,6 @@
   "title": "Contribution Skyline",
   "icon": "Grid3X3",
   "order": 100,
-  "navigation": true
+  "navigation": false,
+  "category": "Data Visualization"
 }

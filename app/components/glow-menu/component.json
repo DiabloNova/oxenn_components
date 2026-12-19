@@ -2,5 +2,6 @@
   "title": "Glow Menu",
   "icon": "Sparkles",
   "order": 36,
-  "navigation": true
+  "navigation": false,
+  "category": "Navigation & Menus"
 }
