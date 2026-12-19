@@ -301,14 +301,16 @@ test("keeps the component metadata and generated registry entry aligned", () => 
     title: "C Chart 23",
     icon: "Radar",
     order: 45,
-    navigation: true,
+    navigation: false,
+    category: "Data Visualization",
   });
   assert.match(registry, /"slug":\s*"c-chart-23"/);
   assert.match(registry, /"href":\s*"\/components\/c-chart-23"/);
   assert.match(registry, /"title":\s*"C Chart 23"/);
   assert.match(registry, /"icon":\s*"Radar"/);
   assert.match(registry, /"order":\s*45/);
-  assert.match(registry, /"navigation":\s*true/);
+  assert.match(registry, /"navigation":\s*false/);
+  assert.match(registry, /"category":\s*"Data Visualization"/);
 });
 
 test("keeps the reusable chart independent of shadcn UI primitives", () => {
