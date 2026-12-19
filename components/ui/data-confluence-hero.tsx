@@ -485,7 +485,15 @@ export default function DataConfluenceHero({
       sansFont = cs.fontFamily || sansFont;
       const bg = toRgb(cs.backgroundColor, probe);
       const fg = toRgb(cs.color, probe);
-      const accent = toRgb(live.current.accentColor, probe);
+      const accentResolver = document.createElement("span");
+      accentResolver.style.color = live.current.accentColor;
+      accentResolver.style.position = "absolute";
+      accentResolver.style.visibility = "hidden";
+      accentResolver.style.pointerEvents = "none";
+      root.appendChild(accentResolver);
+      const resolvedAccent = getComputedStyle(accentResolver).color;
+      accentResolver.remove();
+      const accent = toRgb(resolvedAccent, probe);
       const dark = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) / 255 < 0.5;
       palette = {
         bg: css(bg),
@@ -942,7 +950,15 @@ export default function DataConfluenceHero({
         } as CSSProperties
       }
     >
-      <style>{`.dark [data-dch-root], [data-dch-root].dark { --dch-ink: ${accentColor} !important; }`}</style>
+      <style>{`.dark [data-dch-root], [data-dch-root].dark { --dch-ink: ${accentColor} !important; }
+@media (prefers-reduced-motion: reduce) {
+  [data-dch-root] .dch-reveal {
+    transition: none !important;
+    transition-delay: 0ms !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}`}</style>
       <canvas
         ref={farRef}
         aria-hidden="true"
@@ -968,7 +984,7 @@ export default function DataConfluenceHero({
       <div className="relative z-10 flex w-full flex-col justify-between gap-10 px-6 pt-[clamp(2rem,6.5vh,4.5rem)] pb-[clamp(2rem,6vh,4rem)] sm:px-10 lg:px-16">
         <div>
         <p
-          className={`mb-5 font-mono text-xs font-semibold tracking-wide text-[color:var(--dch-ink)] transition-[opacity,transform] duration-700 ease-out ${
+          className={`dch-reveal mb-5 font-mono text-xs font-semibold tracking-wide text-[color:var(--dch-ink)] transition-[opacity,transform] duration-700 ease-out ${
             revealed ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
           }`}
         >
@@ -982,7 +998,7 @@ export default function DataConfluenceHero({
                 return (
                   <span key={wi} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
                     <span
-                      className={`inline-block transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      className={`dch-reveal inline-block transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         revealed ? "translate-y-0 opacity-100" : "translate-y-[0.9em] opacity-0"
                       }`}
                       style={rise(i)}
@@ -999,7 +1015,7 @@ export default function DataConfluenceHero({
         </div>
         <div>
         <p
-          className={`max-w-[30rem] text-base leading-relaxed text-muted-foreground transition-[opacity,transform] duration-700 ease-out sm:text-lg ${
+          className={`dch-reveal max-w-[30rem] text-base leading-relaxed text-muted-foreground transition-[opacity,transform] duration-700 ease-out sm:text-lg ${
             revealed ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
           }`}
           style={rise(wordIndex, 250)}
@@ -1007,20 +1023,22 @@ export default function DataConfluenceHero({
           {description}
         </p>
         <div
-          className={`mt-8 flex flex-wrap items-center gap-3 transition-[opacity,transform] duration-700 ease-out ${
+          className={`dch-reveal mt-8 flex flex-wrap items-center gap-3 transition-[opacity,transform] duration-700 ease-out ${
             revealed ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
           }`}
           style={rise(wordIndex, 380)}
+          aria-hidden={!revealed}
+          inert={!revealed}
         >
           <a
             href={primaryAction.href}
-            className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
             {primaryAction.label}
           </a>
           <a
             href={secondaryAction.href}
-            className="inline-flex h-11 items-center rounded-full border border-border bg-background/60 px-6 text-sm font-medium backdrop-blur-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex h-11 items-center rounded-full border border-border bg-background/60 px-6 text-sm font-medium backdrop-blur-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
             {secondaryAction.label}
           </a>

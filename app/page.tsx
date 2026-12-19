@@ -1,97 +1,70 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import Sidebar from "@/components/sidebar/Sidebar";
-import {
-  ArrowUpRight,
-  Blocks,
-  CircleCheck,
-  Clock3,
-  Clapperboard,
-  Command,
-  Disc3,
-  Droplets,
-  GitBranch,
-  Grid3X3,
-  Layers3,
-  IdCard,
-  Menu,
-  Mountain,
-  MoveUpRight,
-  Radar,
-  Sparkles,
-  Waves,
-  X,
-} from "lucide-react";
+import { ArrowUpRight, Command } from "lucide-react";
 import { componentRegistry } from "@/generated/component-registry";
 import styles from "./page.module.css";
 
-const navigationIcons = {
-  Blocks,
-  Clock3,
-  Clapperboard,
-  Disc3,
-  Droplets,
-  GitBranch,
-  Grid3X3,
-  Layers3,
-  IdCard,
-  Mountain,
-  Radar,
-  Sparkles,
-  Waves,
-} as const;
-
-type NavigationIconName = keyof typeof navigationIcons;
-
-function getNavigationIcon(iconName: string) {
-  if (Object.prototype.hasOwnProperty.call(navigationIcons, iconName)) {
-    return navigationIcons[iconName as NavigationIconName];
-  }
-  return Blocks;
-}
+const categories = Array.from(new Set(componentRegistry.map((item) => item.category))).sort((a, b) => a.localeCompare(b));
+const componentNumbers = new Map(componentRegistry.map((item, index) => [item.slug, index + 1]));
 
 export default function HomePage() {
-  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <main className={styles.page}>
-      <div className={styles.ambient} aria-hidden="true" />
       <div className={styles.frame}>
-        <header className={styles.topbar}>
-          <Link className={styles.wordmark} href="/" aria-label="Forme home"><span className={styles.logo}><Command size={17} /></span> forme<span className={styles.dot}>.</span></Link>
-          <div className={styles.topMeta}><span className={styles.liveDot} /> COMPONENT LAB <span className={styles.version}>v1.0</span></div>
-          <a className={styles.github} href="https://github.com/DiabloNova/oxenn_components" target="_blank" rel="noreferrer">View repository <ArrowUpRight size={15}/></a>
-          <button className={styles.menuButton} type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="site-navigation" onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
-          {menuOpen && <nav className={styles.menuPanel} id="site-navigation" aria-label="Site navigation">
-            <Link href="/" onClick={() => setMenuOpen(false)}><Command size={16} /> Component lab home</Link>
-            {componentRegistry.filter((item) => item.navigation).map((item) => {
-              const Icon = getNavigationIcon(item.icon);
-              return (
-                <Link key={item.slug} href={item.href} onClick={() => setMenuOpen(false)}>
-                  <Icon size={16} /> {item.title} <ArrowUpRight size={14} />
-                </Link>
-              );
-            })}
-            <a href="https://github.com/DiabloNova/oxenn_components" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}><ArrowUpRight size={16} /> GitHub repository</a>
-          </nav>}
+        <header className={styles.header}>
+          <Link className={styles.brand} href="/" aria-label="Oxenn component library home">
+            <span className={styles.brandMark}><Command size={17} /></span>
+            <span>oxenn<span className={styles.brandDot}>.</span></span>
+          </Link>
+          <div className={styles.headerMeta}>COMPONENT LIBRARY <span>v1.0</span></div>
+          <a className={styles.githubLink} href="https://github.com/DiabloNova/oxenn_components" target="_blank" rel="noreferrer">
+            View repository <ArrowUpRight size={15} />
+          </a>
         </header>
+
         <section className={styles.intro}>
-          <div className={styles.eyebrow}><span /> NAVIGATION SYSTEM / 001</div>
-          <h1>A little less<br/><em>in the way.</em></h1>
-          <p>A quiet, considered sidebar that opens into your workspace. Built to feel effortless, down to the last interaction.</p>
-          <div className={styles.instructions}><span className={styles.mouseIcon}><MoveUpRight size={15}/></span> Tap the sparkle or arrow to expand the menu</div>
-        </section>
-        <section className={styles.stage} aria-label="Interactive sidebar demo">
-          <div className={styles.stageTop}><span>LIVE PREVIEW</span><span className={styles.stageState}><CircleCheck size={13}/> INTERACTIVE</span></div>
-          <div className={styles.demoSurface}>
-            <div className={styles.gridPattern} aria-hidden="true" />
-            <Sidebar />
-            <div className={styles.demoHint}><Layers3 size={17}/><span>Workspace navigation</span></div>
+          <div className={styles.eyebrow}><span /> COMPONENT INDEX / 001</div>
+          <h1>Every component.<br /><em>One clear place.</em></h1>
+          <p>Browse the Oxenn component collection by category. Select any component to open its live demo and documentation.</p>
+          <div className={styles.stats}>
+            <span><strong>{componentRegistry.length.toString().padStart(2, "0")}</strong> components</span>
+            <span><strong>{categories.length.toString().padStart(2, "0")}</strong> categories</span>
           </div>
-          <div className={styles.stageFoot}><span>01 / COLLAPSED BY DEFAULT</span><span>HOVER · CLICK · EXPLORE</span></div>
         </section>
-        <footer className={styles.footer}><span>DESIGNED FOR FOCUS.</span><span>Next.js · React · TypeScript <MoveUpRight size={13}/></span></footer>
+
+        <section className={styles.catalog} aria-labelledby="catalog-title">
+          <div className={styles.catalogHeader}>
+            <div><span className={styles.sectionEyebrow}>THE LIBRARY</span><h2 id="catalog-title">Component directory</h2></div>
+            <span className={styles.catalogCount}>{componentRegistry.length} entries</span>
+          </div>
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr><th scope="col">No.</th><th scope="col">Component</th><th scope="col">Route</th></tr>
+              </thead>
+              {categories.map((category) => {
+                const items = componentRegistry
+                  .filter((item) => item.category === category)
+                  .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
+                return (
+                  <tbody key={category}>
+                    <tr className={styles.categoryRow}>
+                      <th scope="colgroup" colSpan={3}><span>{category}</span><span className={styles.categoryCount}>{items.length.toString().padStart(2, "0")}</span></th>
+                    </tr>
+                    {items.map((item) => (
+                      <tr className={styles.componentRow} key={item.slug}>
+                        <td className={styles.number}>{String(componentNumbers.get(item.slug) ?? "").padStart(2, "0")}</td>
+                        <td><Link className={styles.componentLink} href={item.href}>{item.title}<ArrowUpRight size={15} /></Link></td>
+                        <td className={styles.route}><code>{item.href}</code></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                );
+              })}
+            </table>
+          </div>
+        </section>
+
+        <footer className={styles.footer}><span>OXENN COMPONENTS</span><span>Next.js · React · TypeScript</span></footer>
       </div>
     </main>
   );

@@ -2,5 +2,6 @@
   "title": "Topography",
   "icon": "Mountain",
   "order": 40,
-  "navigation": true
+  "navigation": false,
+  "category": "Backgrounds & Atmosphere"
 }

@@ -1,5 +1,7 @@
 {
   "title": "Fluid Glass",
   "icon": "Droplets",
-  "navigation": true
+  "order": 1000,
+  "navigation": false,
+  "category": "Surfaces & Materials"
 }

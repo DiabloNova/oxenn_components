@@ -2,5 +2,6 @@
   "title": "Branched Menu",
   "icon": "GitBranch",
   "order": 50,
-  "navigation": true
+  "navigation": false,
+  "category": "Navigation & Menus"
 }

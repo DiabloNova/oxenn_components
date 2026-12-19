@@ -2,5 +2,6 @@
   "title": "Glass Surface",
   "icon": "Droplets",
   "order": 30,
-  "navigation": true
+  "navigation": false,
+  "category": "Surfaces & Materials"
 }

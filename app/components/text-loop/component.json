@@ -2,5 +2,6 @@
   "title": "Text Loop",
   "icon": "Sparkles",
   "order": 75,
-  "navigation": true
+  "navigation": false,
+  "category": "Typography & Text"
 }

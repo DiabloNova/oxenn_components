@@ -2,5 +2,6 @@
   "title": "Ink Orbit Hero",
   "icon": "Sparkles",
   "order": 34,
-  "navigation": true
+  "navigation": false,
+  "category": "Hero Sections"
 }
