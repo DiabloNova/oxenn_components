@@ -16,7 +16,7 @@ function titleFromSlug(slug) {
 
 function readComponentMetadata(metadataPath, slug) {
   if (!existsSync(metadataPath)) {
-    return { title: titleFromSlug(slug), icon: "Blocks", order: 1000, navigation: true };
+    return { title: titleFromSlug(slug), icon: "Blocks", order: 1000, navigation: false, category: "Other" };
   }
 
   let metadata;
@@ -81,6 +81,7 @@ export function discoverComponents(componentsDir) {
         icon: metadata.icon,
         order: metadata.order,
         navigation: metadata.navigation,
+        category: metadata.category,
       };
     })
     .sort((left, right) => left.order - right.order || (left.slug < right.slug ? -1 : left.slug > right.slug ? 1 : 0));
