@@ -4,7 +4,9 @@ import { componentRegistry } from "@/generated/component-registry";
 import styles from "./page.module.css";
 
 const categories = Array.from(new Set(componentRegistry.map((item) => item.category))).sort((a, b) => a.localeCompare(b));
-const componentNumbers = new Map(componentRegistry.map((item, index) => [item.slug, index + 1]));
+const componentNumbers = new Map<string, number>(
+  componentRegistry.map((item, index): [string, number] => [item.slug, index + 1]),
+);
 
 export default function HomePage() {
   return (
