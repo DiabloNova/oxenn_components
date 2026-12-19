@@ -45,8 +45,8 @@ test("discovers only direct component routes and applies metadata with stable or
     writeFileSync(path.join(componentsDir, "nested", "child", "page.tsx"), "export default function Page() { return null; }\n");
 
     assert.deepEqual(discoverComponents(componentsDir), [
-      { slug: "alpha-view", href: "/components/alpha-view", title: "Alpha View", icon: "Waves", order: 10, navigation: false },
-      { slug: "zeta-panel", href: "/components/zeta-panel", title: "Zeta Panel", icon: "Layers3", order: 20, navigation: true },
+      { slug: "alpha-view", href: "/components/alpha-view", title: "Alpha View", icon: "Waves", order: 10, navigation: false, category: "Other" },
+      { slug: "zeta-panel", href: "/components/zeta-panel", title: "Zeta Panel", icon: "Layers3", order: 20, navigation: false, category: "Other" },
     ]);
   });
 });
@@ -56,7 +56,7 @@ test("uses readable defaults when component metadata is omitted", () => {
   withComponents((componentsDir) => {
     addPage(componentsDir, "floating-bottom_nav");
     assert.deepEqual(discoverComponents(componentsDir), [
-      { slug: "floating-bottom_nav", href: "/components/floating-bottom_nav", title: "Floating Bottom Nav", icon: "Blocks", order: 1000, navigation: true },
+      { slug: "floating-bottom_nav", href: "/components/floating-bottom_nav", title: "Floating Bottom Nav", icon: "Blocks", order: 1000, navigation: false, category: "Other" },
     ]);
   });
 });
@@ -78,6 +78,7 @@ test("rejects unsupported metadata fields and invalid field types", () => {
     { slug: "invalid-icon", metadata: { icon: 42 }, message: /icon.*non-empty string/i },
     { slug: "invalid-order", metadata: { order: "first" }, message: /order.*finite number/i },
     { slug: "invalid-navigation", metadata: { navigation: "yes" }, message: /navigation.*boolean/i },
+    { slug: "invalid-category", metadata: { category: 42 }, message: /category.*non-empty string/i },
   ];
 
   for (const { slug, metadata, message } of invalidCases) {
@@ -90,10 +91,11 @@ test("rejects unsupported metadata fields and invalid field types", () => {
 
 test("renders deterministic TypeScript output from the registry entries", () => {
   assert.equal(typeof renderRegistry, "function", "generator must export renderRegistry");
-  const entries = [{ slug: "radar", href: "/components/radar", title: "Radar", icon: "Radar", order: 30, navigation: true }];
+  const entries = [{ slug: "radar", href: "/components/radar", title: "Radar", icon: "Radar", order: 30, navigation: false, category: "Data Visualization" }];
   const first = renderRegistry(entries);
   assert.equal(first, renderRegistry(entries));
   assert.match(first, /export const componentRegistry/);
   assert.match(first, /"\/components\/radar"/);
-  assert.match(first, /"navigation": true/);
+  assert.match(first, /"navigation": false/);
+  assert.match(first, /"category": "Data Visualization"/);
 });

@@ -2,5 +2,6 @@
   "title": "Option Wheel",
   "icon": "Disc3",
   "order": 60,
-  "navigation": true
+  "navigation": false,
+  "category": "Controls & Selection"
 }

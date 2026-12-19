@@ -2,5 +2,6 @@
   "title": "Gradient Waves",
   "icon": "Waves",
   "order": 20,
-  "navigation": true
+  "navigation": false,
+  "category": "Backgrounds & Atmosphere"
 }

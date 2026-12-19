@@ -2,5 +2,6 @@
   "title": "Marketing Feature Bento",
   "icon": "Blocks",
   "order": 47,
-  "navigation": true
+  "navigation": false,
+  "category": "Cards & Bento Layouts"
 }

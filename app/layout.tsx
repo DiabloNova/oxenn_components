@@ -3,8 +3,8 @@ import "./globals.css";
 import { ThemeProvider } from "next-themes";
 
 export const metadata: Metadata = {
-  title: "Forme — Animated Sidebar Component",
-  description: "A minimal, animated, collapsible sidebar component built with Next.js and TypeScript.",
+  title: "Oxenn Components — Component Library",
+  description: "Browse the Oxenn React component library by category, with live demos and implementation details.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

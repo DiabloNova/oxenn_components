@@ -2,5 +2,6 @@
   "title": "Lanyard",
   "icon": "IdCard",
   "order": 65,
-  "navigation": true
+  "navigation": false,
+  "category": "Media & Branding"
 }

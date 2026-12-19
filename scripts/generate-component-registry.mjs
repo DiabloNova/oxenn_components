@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPOSITORY_ROOT = path.resolve(SCRIPT_DIR, "..");
-const ALLOWED_METADATA_KEYS = new Set(["title", "icon", "order", "navigation"]);
+const ALLOWED_METADATA_KEYS = new Set(["title", "icon", "order", "navigation", "category"]);
 
 function titleFromSlug(slug) {
   return slug
@@ -16,7 +16,7 @@ function titleFromSlug(slug) {
 
 function readComponentMetadata(metadataPath, slug) {
   if (!existsSync(metadataPath)) {
-    return { title: titleFromSlug(slug), icon: "Blocks", order: 1000, navigation: true };
+    return { title: titleFromSlug(slug), icon: "Blocks", order: 1000, navigation: false, category: "Other" };
   }
 
   let metadata;
@@ -47,12 +47,16 @@ function readComponentMetadata(metadataPath, slug) {
   if (metadata.navigation !== undefined && typeof metadata.navigation !== "boolean") {
     throw new Error(`The "navigation" field in ${metadataPath} must be a boolean.`);
   }
+  if (metadata.category !== undefined && (typeof metadata.category !== "string" || metadata.category.trim().length === 0)) {
+    throw new Error(`The "category" field in ${metadataPath} must be a non-empty string.`);
+  }
 
   return {
     title: metadata.title?.trim() ?? titleFromSlug(slug),
     icon: metadata.icon?.trim() ?? "Blocks",
     order: metadata.order ?? 1000,
-    navigation: metadata.navigation ?? true,
+    navigation: metadata.navigation ?? false,
+    category: metadata.category?.trim() ?? "Other",
   };
 }
 
@@ -77,6 +81,7 @@ export function discoverComponents(componentsDir) {
         icon: metadata.icon,
         order: metadata.order,
         navigation: metadata.navigation,
+        category: metadata.category,
       };
     })
     .sort((left, right) => left.order - right.order || (left.slug < right.slug ? -1 : left.slug > right.slug ? 1 : 0));

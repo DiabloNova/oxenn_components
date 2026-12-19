@@ -6,7 +6,8 @@ export const componentRegistry = [
     "title": "Floating bottom navigation",
     "icon": "Layers3",
     "order": 10,
-    "navigation": true
+    "navigation": false,
+    "category": "Navigation & Menus"
   },
   {
     "slug": "gradient-waves",
@@ -14,7 +15,8 @@ export const componentRegistry = [
     "title": "Gradient Waves",
     "icon": "Waves",
     "order": 20,
-    "navigation": true
+    "navigation": false,
+    "category": "Backgrounds & Atmosphere"
   },
   {
     "slug": "aurora",
@@ -22,7 +24,8 @@ export const componentRegistry = [
     "title": "Aurora",
     "icon": "Waves",
     "order": 22,
-    "navigation": true
+    "navigation": false,
+    "category": "Backgrounds & Atmosphere"
   },
   {
     "slug": "side-rays",
@@ -30,7 +33,8 @@ export const componentRegistry = [
     "title": "Side Rays",
     "icon": "Waves",
     "order": 23,
-    "navigation": true
+    "navigation": false,
+    "category": "Backgrounds & Atmosphere"
   },
   {
     "slug": "gradient-blinds",
@@ -38,7 +42,8 @@ export const componentRegistry = [
     "title": "Gradient Blinds",
     "icon": "Waves",
     "order": 25,
-    "navigation": true
+    "navigation": false,
+    "category": "Backgrounds & Atmosphere"
   },
   {
     "slug": "scroll-gradient-reveal",
@@ -46,7 +51,8 @@ export const componentRegistry = [
     "title": "Scroll Gradient Reveal",
     "icon": "Waves",
     "order": 26,
-    "navigation": true
+    "navigation": false,
+    "category": "Typography & Text"
   },
   {
     "slug": "warp-carousel",
@@ -54,7 +60,8 @@ export const componentRegistry = [
     "title": "Warp Carousel",
     "icon": "Layers3",
     "order": 29,
-    "navigation": true
+    "navigation": false,
+    "category": "Carousels & Galleries"
   },
   {
     "slug": "glass-surface",
@@ -62,7 +69,8 @@ export const componentRegistry = [
     "title": "Glass Surface",
     "icon": "Droplets",
     "order": 30,
-    "navigation": true
+    "navigation": false,
+    "category": "Surfaces & Materials"
   },
   {
     "slug": "lunar-gravity-card",
@@ -70,7 +78,8 @@ export const componentRegistry = [
     "title": "Lunar Gravity Card",
     "icon": "Blocks",
     "order": 30,
-    "navigation": true
+    "navigation": false,
+    "category": "Cards & Bento Layouts"
   },
   {
     "slug": "metallic-paint",
@@ -78,7 +87,8 @@ export const componentRegistry = [
     "title": "Metallic Paint",
     "icon": "Sparkles",
     "order": 31,
-    "navigation": true
+    "navigation": false,
+    "category": "Surfaces & Materials"
   },
   {
     "slug": "micro-slats",
@@ -86,7 +96,8 @@ export const componentRegistry = [
     "title": "Micro Slats",
     "icon": "Waves",
     "order": 32,
-    "navigation": true
+    "navigation": false,
+    "category": "Surfaces & Materials"
   },
   {
     "slug": "ink-orbit-hero",
@@ -94,7 +105,8 @@ export const componentRegistry = [
     "title": "Ink Orbit Hero",
     "icon": "Sparkles",
     "order": 34,
-    "navigation": true
+    "navigation": false,
+    "category": "Hero Sections"
   },
   {
     "slug": "matchbox-carousel",
@@ -102,7 +114,8 @@ export const componentRegistry = [
     "title": "Matchbox Carousel",
     "icon": "Layers3",
     "order": 35,
-    "navigation": true
+    "navigation": false,
+    "category": "Carousels & Galleries"
   },
   {
     "slug": "glow-menu",
@@ -110,7 +123,8 @@ export const componentRegistry = [
     "title": "Glow Menu",
     "icon": "Sparkles",
     "order": 36,
-    "navigation": true
+    "navigation": false,
+    "category": "Navigation & Menus"
   },
   {
     "slug": "topography",
@@ -118,7 +132,8 @@ export const componentRegistry = [
     "title": "Topography",
     "icon": "Mountain",
     "order": 40,
-    "navigation": true
+    "navigation": false,
+    "category": "Backgrounds & Atmosphere"
   },
   {
     "slug": "c-chart-23",
@@ -126,7 +141,8 @@ export const componentRegistry = [
     "title": "C Chart 23",
     "icon": "Radar",
     "order": 45,
-    "navigation": true
+    "navigation": false,
+    "category": "Data Visualization"
   },
   {
     "slug": "finance-bento",
@@ -134,7 +150,8 @@ export const componentRegistry = [
     "title": "Finance Bento",
     "icon": "Blocks",
     "order": 46,
-    "navigation": true
+    "navigation": false,
+    "category": "Cards & Bento Layouts"
   },
   {
     "slug": "marketing-feature-bento",
@@ -142,7 +159,8 @@ export const componentRegistry = [
     "title": "Marketing Feature Bento",
     "icon": "Blocks",
     "order": 47,
-    "navigation": true
+    "navigation": false,
+    "category": "Cards & Bento Layouts"
   },
   {
     "slug": "branched-menu",
@@ -150,7 +168,8 @@ export const componentRegistry = [
     "title": "Branched Menu",
     "icon": "GitBranch",
     "order": 50,
-    "navigation": true
+    "navigation": false,
+    "category": "Navigation & Menus"
   },
   {
     "slug": "gooey-nav",
@@ -158,7 +177,8 @@ export const componentRegistry = [
     "title": "Gooey Nav",
     "icon": "Sparkles",
     "order": 55,
-    "navigation": true
+    "navigation": false,
+    "category": "Navigation & Menus"
   },
   {
     "slug": "option-wheel",
@@ -166,7 +186,8 @@ export const componentRegistry = [
     "title": "Option Wheel",
     "icon": "Disc3",
     "order": 60,
-    "navigation": true
+    "navigation": false,
+    "category": "Controls & Selection"
   },
   {
     "slug": "lanyard",
@@ -174,7 +195,8 @@ export const componentRegistry = [
     "title": "Lanyard",
     "icon": "IdCard",
     "order": 65,
-    "navigation": true
+    "navigation": false,
+    "category": "Media & Branding"
   },
   {
     "slug": "split-flap-text",
@@ -182,7 +204,8 @@ export const componentRegistry = [
     "title": "Split Flap Text",
     "icon": "Clapperboard",
     "order": 70,
-    "navigation": true
+    "navigation": false,
+    "category": "Typography & Text"
   },
   {
     "slug": "text-loop",
@@ -190,7 +213,8 @@ export const componentRegistry = [
     "title": "Text Loop",
     "icon": "Sparkles",
     "order": 75,
-    "navigation": true
+    "navigation": false,
+    "category": "Typography & Text"
   },
   {
     "slug": "logo-loop",
@@ -198,7 +222,8 @@ export const componentRegistry = [
     "title": "Logo Loop",
     "icon": "Layers3",
     "order": 80,
-    "navigation": true
+    "navigation": false,
+    "category": "Media & Branding"
   },
   {
     "slug": "grid-motion",
@@ -206,7 +231,8 @@ export const componentRegistry = [
     "title": "Grid Motion",
     "icon": "Grid3X3",
     "order": 85,
-    "navigation": true
+    "navigation": false,
+    "category": "Backgrounds & Atmosphere"
   },
   {
     "slug": "timeline",
@@ -214,7 +240,8 @@ export const componentRegistry = [
     "title": "Timeline",
     "icon": "Clock3",
     "order": 90,
-    "navigation": true
+    "navigation": false,
+    "category": "Workflow & Timelines"
   },
   {
     "slug": "contribution-skyline",
@@ -222,7 +249,8 @@ export const componentRegistry = [
     "title": "Contribution Skyline",
     "icon": "Grid3X3",
     "order": 100,
-    "navigation": true
+    "navigation": false,
+    "category": "Data Visualization"
   },
   {
     "slug": "interactive-workflow-blueprint",
@@ -230,7 +258,17 @@ export const componentRegistry = [
     "title": "Interactive Workflow Blueprint",
     "icon": "Workflow",
     "order": 110,
-    "navigation": true
+    "navigation": false,
+    "category": "Workflow & Timelines"
+  },
+  {
+    "slug": "data-confluence-hero",
+    "href": "/components/data-confluence-hero",
+    "title": "Data Confluence Hero",
+    "icon": "Workflow",
+    "order": 115,
+    "navigation": false,
+    "category": "Hero Sections"
   },
   {
     "slug": "wave-mesh",
@@ -238,7 +276,8 @@ export const componentRegistry = [
     "title": "Wave Mesh",
     "icon": "Waves",
     "order": 120,
-    "navigation": true
+    "navigation": false,
+    "category": "Backgrounds & Atmosphere"
   },
   {
     "slug": "fluid-glass",
@@ -246,7 +285,8 @@ export const componentRegistry = [
     "title": "Fluid Glass",
     "icon": "Droplets",
     "order": 1000,
-    "navigation": true
+    "navigation": false,
+    "category": "Surfaces & Materials"
   },
   {
     "slug": "radar",
@@ -254,7 +294,8 @@ export const componentRegistry = [
     "title": "Radar",
     "icon": "Radar",
     "order": 1000,
-    "navigation": true
+    "navigation": false,
+    "category": "Data Visualization"
   }
 ] as const;
 export type ComponentRegistryItem = (typeof componentRegistry)[number];
