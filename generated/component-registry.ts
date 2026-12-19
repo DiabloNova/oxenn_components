@@ -233,6 +233,14 @@ export const componentRegistry = [
     "navigation": true
   },
   {
+    "slug": "data-confluence-hero",
+    "href": "/components/data-confluence-hero",
+    "title": "Data Confluence Hero",
+    "icon": "Workflow",
+    "order": 115,
+    "navigation": true
+  },
+  {
     "slug": "wave-mesh",
     "href": "/components/wave-mesh",
     "title": "Wave Mesh",
