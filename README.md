@@ -425,3 +425,16 @@ Install the original registry item in a compatible shadcn project with:
 ```bash
 pnpm dlx shadcn@latest add @react-bits/SideRays-JS-CSS
 ```
+
+
+## Balloon Button
+
+A tactile, shader-rendered button with an inflatable latex surface, pinched seam folds, contact-point dents, ripples, and spring-back animation. The reusable TypeScript component lives at `components/ui/balloon-button.tsx`; its interactive showcase is available at `/components/balloon-button` and is included in the generated component directory/navigation.
+
+The repository already includes Three.js, TypeScript, Tailwind CSS, and the shared `cn` helper, so no additional dependency or shadcn initialization is required. Reuse it with:
+
+```tsx
+import { BalloonButton } from "@/components/ui/balloon-button";
+
+<BalloonButton label="Get started" color="#7c3aed" />
+```
