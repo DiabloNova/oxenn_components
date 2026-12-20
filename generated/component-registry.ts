@@ -163,6 +163,15 @@ export const componentRegistry = [
     "category": "Cards & Bento Layouts"
   },
   {
+    "slug": "kestrel-marketing-dashboard",
+    "href": "/components/kestrel-marketing-dashboard",
+    "title": "Kestrel Marketing Dashboard",
+    "icon": "ChartColumn",
+    "order": 48,
+    "navigation": true,
+    "category": "Dashboards & Analytics"
+  },
+  {
     "slug": "branched-menu",
     "href": "/components/branched-menu",
     "title": "Branched Menu",
