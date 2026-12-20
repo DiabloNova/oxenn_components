@@ -1,0 +1,7 @@
+{
+  "title": "Balloon Button",
+  "icon": "Sparkles",
+  "order": 15,
+  "navigation": true,
+  "category": "Buttons & Controls"
+}
