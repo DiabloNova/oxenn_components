@@ -130,7 +130,7 @@ export function LiquidGlassTabBar({
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Spring from wherever the lens is now, so a click mid-move retargets smoothly.
     go.current = (n: number) => {
-      items.current.forEach((el, j) => el?.classList.toggle("on", j === n));
+      items.current.forEach((el, j) => {\n        el?.classList.toggle("on", j === n);\n        el?.setAttribute("aria-pressed", String(j === n));\n      });
       const from = { lens: cur.lens, x: [...cur.x] }, to = S[n];
       cancelAnimationFrame(raf);
       if (reduce) { cur = { lens: to.lens, x: [...to.x] }; paint(); return; }
