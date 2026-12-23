@@ -145,7 +145,6 @@ export function CirculariumRing({
   const [filter, setFilter] = React.useState<DayFilter>("all");
   const [legendLevel, setLegendLevel] = React.useState(-1);
   const [announce, setAnnounce] = React.useState("");
-  const [dark, setDark] = React.useState(false);
   const [swatches, setSwatches] = React.useState<string[]>([]);
   const rootRef = React.useRef<HTMLElement>(null);
   const stageRef = React.useRef<HTMLDivElement>(null);
@@ -177,8 +176,8 @@ export function CirculariumRing({
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let morph = view === "3d" ? 1 : 0;
-    let targetMorph = morph;
+    let morph = 0;
+    let targetMorph = 0;
     let yaw = 0;
     let elevation = 0;
     let yawTarget = 0;
@@ -193,7 +192,6 @@ export function CirculariumRing({
       const bgColor = toRGB(styles.backgroundColor, darkNow ? [20, 20, 23] : [255, 255, 255]);
       const fgColor = toRGB(styles.color, darkNow ? [240, 240, 240] : [23, 23, 23]);
       const colors = [mixRGB(bgColor, fgColor, darkNow ? 0.12 : 0.08), ...resolvePalette(palette, darkNow).map((c) => toRGB(c, darkNow ? [120, 200, 255] : [40, 140, 220]))];
-      setDark(darkNow);
       setSwatches(colors.map(rgbString));
       return { bgColor, fgColor, colors };
     };
@@ -387,7 +385,8 @@ export function CirculariumRing({
     resizeObserver.observe(stage);
     const mutationObserver = new MutationObserver(onTheme);
     mutationObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "style"] });
-    reduceMotion.addEventListener("change", () => { reduced = reduceMotion.matches; });
+    const onReduceMotion = () => { reduced = reduceMotion.matches; };
+    reduceMotion.addEventListener("change", onReduceMotion);
     darkMode.addEventListener("change", onTheme);
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
@@ -407,6 +406,7 @@ export function CirculariumRing({
       resizeObserver.disconnect();
       mutationObserver.disconnect();
       darkMode.removeEventListener("change", onTheme);
+      reduceMotion.removeEventListener("change", onReduceMotion);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
