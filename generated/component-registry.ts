@@ -172,6 +172,15 @@ export const componentRegistry = [
     "category": "Navigation & Menus"
   },
   {
+    "slug": "circularium-ring",
+    "href": "/components/circularium-ring",
+    "title": "Circularium Ring",
+    "icon": "Activity",
+    "order": 52,
+    "navigation": true,
+    "category": "Data Visualization"
+  },
+  {
     "slug": "gooey-nav",
     "href": "/components/gooey-nav",
     "title": "Gooey Nav",
