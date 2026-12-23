@@ -150,7 +150,9 @@ export function CirculariumRing({
   const rootRef = React.useRef<HTMLElement>(null);
   const stageRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
-  const engineRef = React.useRef<{ draw: () => void } | null>(null);
+  const engineRef = React.useRef<{ draw: () => void; setView: (next: ViewMode) => void } | null>(null);
+  const legendRef = React.useRef(legendLevel);
+  legendRef.current = legendLevel;
   const dataGrid = React.useMemo(() => validData(data, seed), [data, seed]);
   const totals = React.useMemo(() => {
     const days = dataGrid.map((row) => row.reduce((sum, value) => sum + Math.round(value), 0));
@@ -236,7 +238,8 @@ export function CirculariumRing({
         const points = [0, 1, 2, 3].map((k) => projectPoint(cell.points[k * 2], cell.points[k * 2 + 1], z, cam, scale, ox, oy));
         polygons.set(index, points);
         const colorIndex = Math.max(0, Math.min(4, Math.round(cell.level)));
-        const color = colors.colors[colorIndex];
+        let color = colors.colors[colorIndex];
+        if (legendRef.current >= 0 && Math.round(cell.level) !== legendRef.current) color = mixRGB(color, colors.bgColor, 0.72);
         const shade = (v: number) => Math.max(0, Math.min(255, v));
         const path = (pts: Array<[number, number]>) => {
           ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
@@ -294,7 +297,9 @@ export function CirculariumRing({
       let best = -1;
       let distance = Infinity;
       cells.forEach((cell, index) => {
-        const p = projectPoint(cell.points[0] + cell.points[4] / 2, cell.points[1] + cell.points[5] / 2, cell.height * morph, cam, scale, ox, oy);
+        const centerX = (cell.points[0] + cell.points[2] + cell.points[4] + cell.points[6]) / 4;
+        const centerY = (cell.points[1] + cell.points[3] + cell.points[5] + cell.points[7]) / 4;
+        const p = projectPoint(centerX, centerY, cell.height * morph, cam, scale, ox, oy);
         const d = (p[0] - x) ** 2 + (p[1] - y) ** 2;
         if (d < distance) { distance = d; best = index; }
       });
@@ -393,7 +398,10 @@ export function CirculariumRing({
     canvas.addEventListener("keydown", onKey);
     makeCells();
     resize();
-    engineRef.current = { draw: () => { makeCells(); onTheme(); render(); } };
+    engineRef.current = {
+      draw: () => { makeCells(); onTheme(); render(); },
+      setView: (next) => { targetMorph = next === "3d" ? 1 : 0; kick(); },
+    };
     return () => {
       if (raf) cancelAnimationFrame(raf);
       resizeObserver.disconnect();
@@ -415,10 +423,7 @@ export function CirculariumRing({
     if (engine) engine.draw();
   }, [view, legendLevel, filter, palette]);
   React.useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const event = new Event("circularium-view");
-    canvas.dispatchEvent(event);
+    engineRef.current?.setView(view);
   }, [view]);
 
   const is3d = view === "3d";
