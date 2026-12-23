@@ -11,7 +11,7 @@ export default function LiquidGlassTabBarDemo() {
     <div className="w-full">
       <LiquidGlassTabBar
         labels={labels}
-        defaultIndex={activeIndex}
+        defaultIndex={0}
         onChange={setActiveIndex}
         className="!h-[min(520px,65vh)]"
       />
