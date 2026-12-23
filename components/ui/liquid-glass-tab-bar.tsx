@@ -15,7 +15,7 @@ export interface LiquidGlassTabBarProps {
 const W = 1920;
 const H = 1080;
 
-const CSS = \`
+const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500&display=swap');
 .lgt{position:relative;width:100%;height:100vh;min-height:360px;overflow:hidden;
   --gv:linear-gradient(90deg,rgba(28,36,44,.05) 0 2px,transparent 2px);
@@ -24,13 +24,13 @@ const CSS = \`
   --sides:linear-gradient(90deg,#000 0 120px,transparent 175px calc(100% - 175px),#000 calc(100% - 120px));
   background:#99a1a5;font-family:Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .lgt *{box-sizing:border-box;margin:0;padding:0}
-.lgt-stage{position:absolute;left:50%;top:50%;width:\${W}px;height:\${H}px;transform-origin:0 0}
+.lgt-stage{position:absolute;left:50%;top:50%;width:${W}px;height:${H}px;transform-origin:0 0}
 /* every see-through surface paints the page background shifted by its own page offset (--x,--y) */
 .lgt-bg,.lgt .see{background:var(--top,linear-gradient(transparent,transparent)),
-  var(--gv) calc(213px - var(--x,0px)) calc(0px - var(--y,0px))/290px \${H}px,
-  var(--gh) calc(0px - var(--x,0px)) calc(138px - var(--y,0px))/\${W}px 255px,
-  var(--wash) calc(-\${W}px - var(--x,0px)) calc(-\${H}px - var(--y,0px))/\${W*3}px \${H*3}px no-repeat}
-.lgt-bg{position:absolute;left:-\${W}px;top:-\${H}px;width:\${W*3}px;height:\${H*3}px;--x:-\${W}px;--y:-\${H}px}
+  var(--gv) calc(213px - var(--x,0px)) calc(0px - var(--y,0px))/290px ${H}px,
+  var(--gh) calc(0px - var(--x,0px)) calc(138px - var(--y,0px))/${W}px 255px,
+  var(--wash) calc(-${W}px - var(--x,0px)) calc(-${H}px - var(--y,0px))/${W*3}px ${H*3}px no-repeat}
+.lgt-bg{position:absolute;left:-${W}px;top:-${H}px;width:${W*3}px;height:${H*3}px;--x:-${W}px;--y:-${H}px}
 .lgt .pill{position:absolute;left:330px;top:395px;width:1267px;height:292px;border-radius:146px;background:#0a0a0a;z-index:1;
   box-shadow:0 40px 120px 4px rgba(28,34,42,.27),0 8px 24px -8px rgba(0,0,0,.16)}
 .lgt .lens{position:absolute;top:338px;left:275px;width:490px;height:410px;border-radius:150px;z-index:2;
@@ -67,7 +67,7 @@ const CSS = \`
 .lgt .item.on{transform:translateY(-34px)}
 .lgt .item.on .ic{color:#fff;filter:drop-shadow(0 0 3px rgba(255,255,255,.9)) drop-shadow(0 0 10px rgba(255,255,255,.45))}
 .lgt .item.on .lbl{opacity:1}
-\`;
+`;
 
 // Lens centre and each tab's x per active tab (stage px).
 const S = [
@@ -103,7 +103,7 @@ export function LiquidGlassTabBar({
     // Fit the 1920 × 1080 stage into the container.
     const fit = () => {
       const s = Math.min(r.clientWidth / W, r.clientHeight / H);
-      st.style.transform = \`scale(\${s}) translate(-50%,-50%)\`;
+      st.style.transform = `scale(${s}) translate(-50%,-50%)`;
     };
     const ro = new ResizeObserver(fit);
     ro.observe(r);
@@ -150,7 +150,7 @@ export function LiquidGlassTabBar({
   }, [initialIndex]);
 
   return (
-    <div ref={root} className={\`lgt \${className}\`}>
+    <div ref={root} className={`lgt ${className}`}>
       <style>{CSS}</style>
       <div ref={stage} className="lgt-stage">
         <div className="lgt-bg" />
@@ -184,20 +184,20 @@ export function LiquidGlassTabBar({
           </div>
         </div>
 
-        <button type="button" ref={(el) => { items.current[0] = el; }} className={\`item\${initialIndex === 0 ? " on" : ""}\`} aria-label={labels[0]} aria-pressed={initialIndex === 0} style={{ left: S[initialIndex].x[0] }} onClick={() => select(0)}>
+        <button type="button" ref={(el) => { items.current[0] = el; }} className={`item${initialIndex === 0 ? " on" : ""}`} aria-label={labels[0]} aria-pressed={initialIndex === 0} style={{ left: S[initialIndex].x[0] }} onClick={() => select(0)}>
           <svg className="ic" viewBox="0 0 68 72" width="68" aria-hidden="true">
             <path fill="currentColor" stroke="currentColor" strokeWidth="10" strokeLinejoin="round" d="M34 6 63 29V67H50V58a11 11 0 0 0-11-11H29a11 11 0 0 0-11 11v9H5V29Z" />
           </svg>
           <span className="lbl">{labels[0]}</span>
         </button>
-        <button type="button" ref={(el) => { items.current[1] = el; }} className={\`item\${initialIndex === 1 ? " on" : ""}\`} aria-label={labels[1]} aria-pressed={initialIndex === 1} style={{ left: S[initialIndex].x[1] }} onClick={() => select(1)}>
+        <button type="button" ref={(el) => { items.current[1] = el; }} className={`item${initialIndex === 1 ? " on" : ""}`} aria-label={labels[1]} aria-pressed={initialIndex === 1} style={{ left: S[initialIndex].x[1] }} onClick={() => select(1)}>
           <svg className="ic" viewBox="0 0 72 72" width="72" aria-hidden="true">
             <rect x="3" y="9" width="60" height="60" rx="22" fill="currentColor" mask="url(#lgt-mA)" />
             <circle cx="61" cy="11" r="8.5" fill="currentColor" />
           </svg>
           <span className="lbl">{labels[1]}</span>
         </button>
-        <button type="button" ref={(el) => { items.current[2] = el; }} className={\`item\${initialIndex === 2 ? " on" : ""}\`} aria-label={labels[2]} aria-pressed={initialIndex === 2} style={{ left: S[initialIndex].x[2] }} onClick={() => select(2)}>
+        <button type="button" ref={(el) => { items.current[2] = el; }} className={`item${initialIndex === 2 ? " on" : ""}`} aria-label={labels[2]} aria-pressed={initialIndex === 2} style={{ left: S[initialIndex].x[2] }} onClick={() => select(2)}>
           <svg className="ic" viewBox="0 0 80 72" width="80" aria-hidden="true">
             <g mask="url(#lgt-mB)" fill="currentColor"><circle cx="55" cy="18" r="14" /><ellipse cx="62" cy="57" rx="16" ry="10.5" /></g>
             <circle cx="30" cy="19" r="17" fill="currentColor" />
