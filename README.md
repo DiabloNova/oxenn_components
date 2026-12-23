@@ -38,6 +38,16 @@ npm run test:registry
 
 CI verifies that the committed registry matches the current route folders and metadata. Do not edit the generated file manually.
 
+## Circularium Ring
+
+Circularium Ring is a responsive 24-hour focus activity visualization. Its reusable TypeScript component is available at `components/ui/circularium-ring.tsx`, with a compatibility entrypoint at `components/circularium-ring/CirculariumRing.tsx` and an interactive showcase at `/components/circularium-ring`. It supports custom 7 × 24 minute data, deterministic sample data, light/dark palettes, day filters, 2D/3D views, pointer orbit, keyboard exploration, and weekly focus metrics. It has no additional runtime dependencies.
+
+```tsx
+import { CirculariumRing } from "@/components/ui/circularium-ring";
+
+<CirculariumRing defaultView="3d" palette="ocean" showMetrics />
+```
+
 ## Component showcase
 
 - **Home:** `/` — animated collapsible sidebar.
