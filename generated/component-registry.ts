@@ -10,15 +10,6 @@ export const componentRegistry = [
     "category": "Navigation & Menus"
   },
   {
-    "slug": "liquid-glass-tab-bar",
-    "href": "/components/liquid-glass-tab-bar",
-    "title": "Liquid Glass Tab Bar",
-    "icon": "Layers3",
-    "order": 12,
-    "navigation": true,
-    "category": "Navigation & Menus"
-  },
-  {
     "slug": "gradient-waves",
     "href": "/components/gradient-waves",
     "title": "Gradient Waves",
