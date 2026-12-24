@@ -37,6 +37,11 @@ export const componentRegistry = [
     "category": "Backgrounds & Atmosphere"
   },
   {
+    "slug": "hero-geometric",
+    "href": "/components/hero-geometric",
+    "title": "Hero Geometric",
+    "icon": "Waves",
+    "order": 24,
     "slug": "side-rays",
     "href": "/components/side-rays",
     "title": "Side Rays",
