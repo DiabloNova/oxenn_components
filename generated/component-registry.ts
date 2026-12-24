@@ -172,6 +172,14 @@ export const componentRegistry = [
     "category": "Cards & Bento Layouts"
   },
   {
+    "slug": "particle-agent",
+    "href": "/components/particle-agent",
+    "title": "Particle Agent",
+    "icon": "Blocks",
+    "order": 48,
+    "navigation": true
+  },
+  {
     "slug": "branched-menu",
     "href": "/components/branched-menu",
     "title": "Branched Menu",
