@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./line-waves.module.css";
 
 const PIXEL_BUDGET = 2.4e6;
 const MAX_RIPPLES = 4;
 
-const VERTEX = \`#version 300 es
+const VERTEX = `#version 300 es
 const vec2 corners[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
 void main() {
   gl_Position = vec4(corners[gl_VertexID], 0.0, 1.0);
-}\`;
+}`;
 
-const FRAGMENT = \`#version 300 es
+const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 uResolution;
 uniform float uPixel;
@@ -32,7 +32,7 @@ uniform vec3 uColor3;
 uniform float uCycle;
 uniform float uEdge;
 uniform vec4 uMouse;
-uniform vec4 uRipples[\${MAX_RIPPLES}];
+uniform vec4 uRipples[${MAX_RIPPLES}];
 uniform float uReveal;
 uniform float uLight;
 uniform float uOpacity;
@@ -89,7 +89,7 @@ void main() {
   float lens = exp(-dot(toMouse, toMouse) / (uMouse.w * uMouse.w));
   p.y -= (p.y - mouse.y) * lens * uMouse.z;
   float ring = 0.0;
-  for (int i = 0; i < \${MAX_RIPPLES}; i++) {
+  for (int i = 0; i < ${MAX_RIPPLES}; i++) {
     vec4 ripple = uRipples[i];
     if (ripple.w <= 0.0) continue;
     float x = (length(p - rotate(ripple.xy, uRotation)) - ripple.z * 0.6) / 0.08;
@@ -140,7 +140,7 @@ void main() {
   float alpha = max(color.r, max(color.g, color.b));
   color = clamp(color + grain, 0.0, 1.0);
   fragColor = vec4(min(color, vec3(alpha)), alpha);
-}\`;
+}`;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const parseColor = (value: string) => {
@@ -220,7 +220,7 @@ export interface LineWavesProps {
   opacity?: number;
   maxDevicePixelRatio?: number;
   className?: string;
-  style?: React.CSSProperties;
+  style?: CSSProperties;
 }
 
 export default function LineWaves({
@@ -517,7 +517,7 @@ export default function LineWaves({
   }, [generation]);
 
   return (
-    <div ref={containerRef} className={\`\${styles.root}\${className ? \` \${className}\` : ""}\`} style={style}>
+    <div ref={containerRef} className={`\${styles.root}\${className ? ` \${className}` : ""}`} style={style}>
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
     </div>
   );
