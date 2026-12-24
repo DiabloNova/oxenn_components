@@ -136,6 +136,14 @@ export const componentRegistry = [
     "category": "Navigation & Menus"
   },
   {
+    "slug": "orbit-cards-hero",
+    "href": "/components/orbit-cards-hero",
+    "title": "Orbit Cards Hero",
+    "icon": "Sparkles",
+    "order": 37,
+    "navigation": true
+  },
+  {
     "slug": "topography",
     "href": "/components/topography",
     "title": "Topography",
