@@ -11,7 +11,6 @@
   --color-muted-foreground: var(--bjork-text-muted);
   --color-border: var(--bjork-border);
   --color-card: var(--bjork-surface);
-  --color-card-foreground: var(--bjork-text);
 }
 
 :root,
