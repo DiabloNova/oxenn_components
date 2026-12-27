@@ -46,6 +46,14 @@ export const componentRegistry = [
     "category": "Backgrounds & Atmosphere"
   },
   {
+    "slug": "google-material-theme",
+    "href": "/components/google-material-theme",
+    "title": "Google Material Theme",
+    "icon": "Droplets",
+    "order": 24,
+    "navigation": true
+  },
+  {
     "slug": "gradient-blinds",
     "href": "/components/gradient-blinds",
     "title": "Gradient Blinds",
