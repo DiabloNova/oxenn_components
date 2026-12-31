@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PortfolioHeroDemo from "./components/portfolio-hero/demo";
 import { ArrowUpRight, Command } from "lucide-react";
 import { componentRegistry } from "@/generated/component-registry";
 import styles from "./page.module.css";
@@ -10,7 +11,9 @@ const componentNumbers = new Map<string, number>(
 
 export default function HomePage() {
   return (
-    <main className={styles.page}>
+    <>
+      <PortfolioHeroDemo />
+      <main className={styles.page}>
       <div className={styles.frame}>
         <header className={styles.header}>
           <Link className={styles.brand} href="/" aria-label="Oxenn component library home">
@@ -68,6 +71,7 @@ export default function HomePage() {
 
         <footer className={styles.footer}><span>OXENN COMPONENTS</span><span>Next.js · React · TypeScript</span></footer>
       </div>
-    </main>
+      </main>
+    </>
   );
 }
