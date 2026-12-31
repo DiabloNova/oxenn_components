@@ -28,6 +28,15 @@ export const componentRegistry = [
     "category": "Backgrounds & Atmosphere"
   },
   {
+    "slug": "string-field",
+    "href": "/components/string-field",
+    "title": "String Field",
+    "icon": "Waves",
+    "order": 21,
+    "navigation": false,
+    "category": "Backgrounds & Atmosphere"
+  },
+  {
     "slug": "aurora",
     "href": "/components/aurora",
     "title": "Aurora",
