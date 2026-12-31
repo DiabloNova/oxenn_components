@@ -237,7 +237,7 @@ export default function Component({ embedded = false, scrollTargetId }: { embedd
                 delay={100}
                 animateBy="letters"
                 direction="top"
-                className="font-bold text-[100px] sm:text-[140px] md:text-[180px] lg:text-[210px] leading-[0.75] tracking-tighter uppercase justify-center whitespace-nowrap"
+                className="font-bold text-[100px] sm:text-[140px] md:text-[180px] lg:text-[210px] leading-[0.75] tracking-tighter uppercase justify-center whitespace-nowrap [@media(max-height:500px)_and_(orientation:landscape)]:!text-[64px]"
                 style={{ color: "#C3E41D", fontFamily: "'Fira Code', monospace" }}
               />
             </div>
@@ -284,7 +284,7 @@ export default function Component({ embedded = false, scrollTargetId }: { embedd
           onMouseLeave={(event) => { event.currentTarget.style.color = ""; }}
           aria-label="Scroll down"
         >
-          <ChevronDown className="w-5 h-5 md:w-8 md:h-8 text-neutral-500 transition-colors duration-300" />
+          <ChevronDown className={`w-5 h-5 md:w-8 md:h-8 text-neutral-500 transition-colors duration-300 ${isDark ? "hover:text-white" : "hover:text-black"}`} />
         </button>
       </section>
     </div>
