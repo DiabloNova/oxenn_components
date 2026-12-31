@@ -27,6 +27,8 @@ interface BlurTextProps {
   direction?: "top" | "bottom";
   className?: string;
   style?: React.CSSProperties;
+  onMouseEnter?: React.MouseEventHandler<HTMLParagraphElement>;
+  onMouseLeave?: React.MouseEventHandler<HTMLParagraphElement>;
 }
 
 const BlurText: React.FC<BlurTextProps> = ({
@@ -36,6 +38,8 @@ const BlurText: React.FC<BlurTextProps> = ({
   direction = "top",
   className = "",
   style,
+  onMouseEnter,
+  onMouseLeave,
 }) => {
   const [inView, setInView] = useState(false);
   const ref = useRef<HTMLParagraphElement>(null);
@@ -64,7 +68,13 @@ const BlurText: React.FC<BlurTextProps> = ({
   }, [text, animateBy]);
 
   return (
-    <p ref={ref} className={`m-0 inline-flex flex-wrap ${className}`} style={style}>
+    <p
+      ref={ref}
+      className={`m-0 inline-flex flex-wrap ${className}`}
+      style={style}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    >
       {segments.map((segment, i) => (
         <span
           key={i}
@@ -270,6 +280,8 @@ export default function Component({ embedded = false, scrollTargetId }: { embedd
               document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: "smooth" });
             }
           }}
+          onMouseEnter={(event) => { event.currentTarget.style.color = isDark ? "hsl(0 0% 100%)" : "hsl(0 0% 0%)"; }}
+          onMouseLeave={(event) => { event.currentTarget.style.color = ""; }}
           aria-label="Scroll down"
         >
           <ChevronDown className="w-5 h-5 md:w-8 md:h-8 text-neutral-500 transition-colors duration-300" />
