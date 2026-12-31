@@ -41,24 +41,22 @@ const BlurText: React.FC<BlurTextProps> = ({
   const ref = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
+    const node = ref.current;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setInView(true);
+          observer.disconnect();
         }
       },
       { threshold: 0.1 }
     );
 
-    if (ref.current) {
-      observer.observe(ref.current);
+    if (node) {
+      observer.observe(node);
     }
 
-    return () => {
-      if (ref.current) {
-        observer.unobserve(ref.current);
-      }
-    };
+    return () => observer.disconnect();
   }, []);
 
   const segments = useMemo(() => {
@@ -66,7 +64,7 @@ const BlurText: React.FC<BlurTextProps> = ({
   }, [text, animateBy]);
 
   return (
-    <p ref={ref} className={`inline-flex flex-wrap ${className}`} style={style}>
+    <p ref={ref} className={`m-0 inline-flex flex-wrap ${className}`} style={style}>
       {segments.map((segment, i) => (
         <span
           key={i}
@@ -86,15 +84,11 @@ const BlurText: React.FC<BlurTextProps> = ({
   );
 };
 
-export default function Component() {
+export default function Component({ embedded = false, scrollTargetId }: { embedded?: boolean; scrollTargetId?: string } = {}) {
   const [isDark, setIsDark] = useState(true);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    document.documentElement.classList.add("dark");
-  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -116,11 +110,6 @@ export default function Component() {
   const toggleTheme = () => {
     const newTheme = !isDark;
     setIsDark(newTheme);
-    if (newTheme) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
   };
 
   const menuItems = [
@@ -135,21 +124,23 @@ export default function Component() {
 
   return (
     <div 
-      className="min-h-screen text-foreground transition-colors"
+      className={`${isDark ? "dark" : ""} relative min-h-screen text-foreground transition-colors`}
       style={{
         backgroundColor: isDark ? "hsl(0 0% 0%)" : "hsl(0 0% 98%)",
         color: isDark ? "hsl(0 0% 100%)" : "hsl(0 0% 10%)",
       }}
     >
       {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 px-6 py-6">
+      <header className={embedded ? "absolute top-0 left-0 right-0 z-50 px-6 py-6" : "fixed top-0 left-0 right-0 z-50 px-6 py-6"}>
         <nav className="flex items-center justify-between max-w-screen-2xl mx-auto">
           {/* Menu Button */}
           <div className="relative">
             <button
               ref={buttonRef}
               type="button"
-              className="p-2 transition-colors duration-300 z-50 text-neutral-500 hover:text-black dark:hover:text-white"
+              className="p-2 transition-colors duration-300 z-50 text-neutral-500"
+              onMouseEnter={(event) => { event.currentTarget.style.color = isDark ? "hsl(0 0% 100%)" : "hsl(0 0% 0%)"; }}
+              onMouseLeave={(event) => { event.currentTarget.style.color = ""; }}
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
@@ -216,7 +207,7 @@ export default function Component() {
       </header>
 
       {/* Hero Section */}
-      <main className="relative min-h-screen flex flex-col">
+      <section className="relative min-h-screen flex flex-col">
         {/* Centered Main Name - Always Perfectly Centered */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full px-4">
           <div className="relative text-center">
@@ -226,7 +217,7 @@ export default function Component() {
                 delay={100}
                 animateBy="letters"
                 direction="top"
-                className="font-bold text-[100px] sm:text-[140px] md:text-[180px] lg:text-[210px] leading-[0.75] tracking-tighter uppercase justify-center whitespace-nowrap"
+                className="font-bold text-[100px] sm:text-[140px] md:text-[180px] lg:text-[210px] leading-[0.75] tracking-tighter uppercase justify-center whitespace-nowrap [@media(max-height:500px)_and_(orientation:landscape)]:!text-[64px]"
                 style={{ color: "#C3E41D", fontFamily: "'Fira Code', monospace" }}
               />
             </div>
@@ -243,7 +234,7 @@ export default function Component() {
 
             {/* Profile Picture */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-              <div className="w-[65px] h-[110px] sm:w-[90px] sm:h-[152px] md:w-[110px] md:h-[185px] lg:w-[129px] lg:h-[218px] rounded-full overflow-hidden shadow-2xl transition-transform duration-300 hover:scale-110 cursor-pointer">
+              <div className="w-[65px] h-[110px] sm:w-[90px] sm:h-[152px] md:w-[110px] md:h-[185px] lg:w-[129px] lg:h-[218px] rounded-full overflow-hidden shadow-2xl transition-transform duration-300 hover:scale-110 cursor-pointer [@media(max-height:500px)_and_(orientation:landscape)]:!w-[65px] [@media(max-height:500px)_and_(orientation:landscape)]:!h-[110px]">
                 <img
                   src="https://cdn.21st.dev/assets/mirror/ab/ab446b6268e5c557c5ab42bea462c11ba3f817ad4db9d6cb70c412b829f53568.jpg"
                   alt="Profile"
@@ -255,14 +246,16 @@ export default function Component() {
         </div>
 
         {/* Tagline - Proper Distance Below Hero */}
-        <div className="absolute bottom-16 sm:bottom-20 md:bottom-24 lg:bottom-32 xl:bottom-36 left-1/2 -translate-x-1/2 w-full px-6">
+        <div className="absolute bottom-16 sm:bottom-20 md:bottom-24 lg:bottom-32 xl:bottom-36 left-1/2 -translate-x-1/2 w-full px-6 [@media(max-height:500px)_and_(orientation:landscape)]:!bottom-8">
           <div className="flex justify-center">
             <BlurText
               text="Designing human experiences in code."
               delay={150}
               animateBy="words"
               direction="top"
-              className="text-[15px] sm:text-[18px] md:text-[20px] lg:text-[22px] text-center transition-colors duration-300 text-neutral-500 hover:text-black dark:hover:text-white"
+              className="text-[15px] sm:text-[18px] md:text-[20px] lg:text-[22px] text-center transition-colors duration-300 text-neutral-500 [@media(max-height:500px)_and_(orientation:landscape)]:!text-[14px]"
+              onMouseEnter={(event) => { event.currentTarget.style.color = isDark ? "hsl(0 0% 100%)" : "hsl(0 0% 0%)"; }}
+              onMouseLeave={(event) => { event.currentTarget.style.color = ""; }}
               style={{ fontFamily: "'Antic', sans-serif" }}
             />
           </div>
@@ -272,11 +265,16 @@ export default function Component() {
         <button
           type="button"
           className="absolute bottom-6 md:bottom-10 left-1/2 -translate-x-1/2 transition-colors duration-300"
+          onClick={() => {
+            if (scrollTargetId) {
+              document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: "smooth" });
+            }
+          }}
           aria-label="Scroll down"
         >
-          <ChevronDown className="w-5 h-5 md:w-8 md:h-8 text-neutral-500 hover:text-black dark:hover:text-white transition-colors duration-300" />
+          <ChevronDown className="w-5 h-5 md:w-8 md:h-8 text-neutral-500 transition-colors duration-300" />
         </button>
-      </main>
+      </section>
     </div>
   );
 }
