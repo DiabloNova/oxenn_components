@@ -31,7 +31,7 @@ test("preserves the supplied hero's visual and animation contract", () => {
 
 test("keeps theme changes scoped to the hero and restores observer resources", () => {
   assert.doesNotMatch(component, /document\.documentElement\.classList/);
-  assert.match(component, /className=\{isDark \? "dark" : ""\}/);
+  assert.match(component, /className=\{`\$\{isDark \? "dark" : ""\} relative min-h-screen/);
   assert.match(component, /observer\.disconnect\(\)/);
   assert.match(component, /className=\{\`m-0 inline-flex flex-wrap/);
 });
