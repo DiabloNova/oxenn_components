@@ -280,6 +280,15 @@ export const componentRegistry = [
     "category": "Hero Sections"
   },
   {
+    "slug": "portfolio-hero",
+    "href": "/components/portfolio-hero",
+    "title": "Portfolio Hero",
+    "icon": "UserRound",
+    "order": 116,
+    "navigation": false,
+    "category": "Hero Sections"
+  },
+  {
     "slug": "wave-mesh",
     "href": "/components/wave-mesh",
     "title": "Wave Mesh",
