@@ -12,8 +12,8 @@ const componentNumbers = new Map<string, number>(
 export default function HomePage() {
   return (
     <>
-      <PortfolioHeroDemo />
-      <main className={styles.page}>
+      <PortfolioHeroDemo embedded scrollTargetId="component-library" />
+      <main className={styles.page} id="component-library">
       <div className={styles.frame}>
         <header className={styles.header}>
           <Link className={styles.brand} href="/" aria-label="Oxenn component library home">
